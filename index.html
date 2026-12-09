@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#0b2545" />
+<title>Ôn thi Kinh tế Vận chuyển — VMU</title>
+<style>
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface2: #f8fafc;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --navy: #0b2545;
+  --primary: #0284c7;
+  --primary-soft: #e0f2fe;
+  --good: #16a34a;
+  --good-soft: #dcfce7;
+  --bad: #dc2626;
+  --bad-soft: #fee2e2;
+  --warn: #d97706;
+  --warn-soft: #fef3c7;
+  --radius: 14px;
+  --shadow: 0 2px 10px rgba(15,23,42,.06);
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #131c31;
+  --surface2: #1b2640;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #26344f;
+  --navy: #071426;
+  --primary: #38bdf8;
+  --primary-soft: rgba(56,189,248,.16);
+  --good: #4ade80;
+  --good-soft: rgba(74,222,128,.16);
+  --bad: #f87171;
+  --bad-soft: rgba(248,113,113,.16);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251,191,36,.16);
+  --shadow: 0 4px 16px rgba(0,0,0,.35);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg); color: var(--text);
+  font-size: 16px; line-height: 1.5;
+  padding-bottom: calc(78px + env(safe-area-inset-bottom));
+}
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: linear-gradient(135deg, #0b2545 0%, #134074 100%);
+  color: #fff; padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.18);
+}
+.topbar-title { font-weight: 800; font-size: 17px; letter-spacing: -.2px; }
+.topbar-sub { font-size: 12px; opacity: .82; }
+.icon-btn {
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22);
+  color: #fff; border-radius: 10px; padding: 7px 11px; font-size: 13px;
+  font-weight: 600; cursor: pointer;
+}
+.container { max-width: 780px; margin: 0 auto; padding: 14px 12px 24px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Stats & Controls */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+}
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 8px; text-align: center; box-shadow: var(--shadow);
+}
+.stat-val { font-size: 20px; font-weight: 800; color: var(--primary); }
+.stat-val.good { color: var(--good); }
+.stat-val.bad { color: var(--bad); }
+.stat-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.chip-row {
+  display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 7px;
+  padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none;
+}
+.chip-row::-webkit-scrollbar { display: none; }
+.chip {
+  flex: 0 0 auto; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); border-radius: 999px; padding: 7px 13px;
+  font-size: 13px; font-weight: 600; cursor: pointer; transition: .15s;
+}
+.chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+.mode-bar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: none; border-radius: 11px; padding: 10px 14px;
+  font-size: 14px; font-weight: 700; cursor: pointer; transition: .15s;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+.btn-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(217,119,6,.3); }
+.btn-good { background: var(--good); color: #fff; }
+.btn-sm { padding: 7px 11px; font-size: 13px; border-radius: 9px; }
+.btn-block { width: 100%; }
+
+.search-input {
+  width: 100%; padding: 10px 13px; border-radius: 11px;
+  border: 1px solid var(--border); background: var(--surface2);
+  color: var(--text); font-size: 14.5px; margin-bottom: 10px; outline: none;
+}
+.search-input:focus { border-color: var(--primary); }
+
+/* Progress bar */
+.prog-wrap {
+  height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 10px;
+}
+.prog-fill { height: 100%; background: var(--primary); transition: width .25s ease; }
+
+/* Question Card */
+.q-meta {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  margin-bottom: 8px; font-size: 12.5px; font-weight: 700; color: var(--primary);
+}
+.badge {
+  display: inline-block; padding: 3px 9px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary); font-size: 11.5px; font-weight: 700;
+}
+.q-text { font-size: 17px; font-weight: 700; margin: 6px 0 14px; line-height: 1.48; }
+.opt-list { display: flex; flex-direction: column; gap: 9px; }
+.opt-btn {
+  width: 100%; text-align: left; background: var(--surface2);
+  border: 1.5px solid var(--border); border-radius: 12px;
+  padding: 12px 13px; font-size: 15px; line-height: 1.42; color: var(--text);
+  display: flex; align-items: flex-start; gap: 10px; cursor: pointer;
+  transition: border-color .15s, background .15s, transform .08s;
+}
+.opt-btn:active { transform: scale(.99); }
+.opt-letter {
+  flex: 0 0 28px; height: 28px; border-radius: 8px;
+  background: var(--surface); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 13.5px; color: var(--muted);
+}
+.opt-btn.selected { border-color: var(--primary); background: var(--primary-soft); }
+.opt-btn.selected .opt-letter { background: var(--primary); color: #fff; border-color: var(--primary); }
+.opt-btn.correct { border-color: var(--good); background: var(--good-soft); }
+.opt-btn.correct .opt-letter { background: var(--good); color: #fff; border-color: var(--good); }
+.opt-btn.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt-btn.wrong .opt-letter { background: var(--bad); color: #fff; border-color: var(--bad); }
+
+.exp-box {
+  margin-top: 13px; padding: 12px 13px; border-radius: 12px;
+  background: var(--primary-soft); border-left: 4px solid var(--primary);
+  font-size: 14.5px; line-height: 1.5;
+}
+.nav-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px;
+}
+
+/* Timer Banner */
+.timer-banner {
+  background: #0b2545; color: #fff; border-radius: 12px; padding: 10px 14px;
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px; font-weight: 700; font-size: 14.5px;
+}
+
+/* Calc Stem Box */
+.stem-box { font-size: 14.5px; line-height: 1.5; }
+.stem-title { font-weight: 800; color: var(--primary); margin-bottom: 6px; font-size: 15px; }
+.stem-box ul { padding-left: 18px; margin: 6px 0; }
+.stem-box li { margin-bottom: 4px; }
+.trap-note {
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  background: var(--warn-soft); border-left: 4px solid var(--warn);
+  font-size: 13.5px; color: var(--text);
+}
+
+/* Essay Accordion */
+.essay-card { padding: 0; overflow: hidden; }
+.essay-head {
+  padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 5px;
+}
+.essay-badge {
+  display: inline-block; align-self: flex-start; font-size: 11px; font-weight: 800;
+  padding: 3px 9px; border-radius: 6px; background: var(--primary-soft); color: var(--primary);
+}
+.essay-title { font-size: 16px; font-weight: 800; line-height: 1.38; }
+.essay-stmt {
+  padding: 0 14px 12px; font-size: 14px; color: var(--muted);
+  border-bottom: 1px dashed var(--border);
+}
+.essay-body { padding: 12px 14px 14px; display: none; background: var(--surface2); }
+.essay-body.open { display: block; }
+.step-item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 11px; padding: 11px 12px; margin-bottom: 9px;
+}
+.step-title { font-weight: 800; color: var(--primary); font-size: 14px; margin-bottom: 5px; }
+.step-content { font-size: 14.5px; line-height: 1.58; }
+
+/* Formula Cards */
+.formula-card { border-top: 4px solid var(--primary); }
+.formula-row {
+  padding: 9px 0; border-bottom: 1px solid var(--border);
+}
+.formula-row:last-child { border-bottom: none; padding-bottom: 0; }
+.f-name { font-size: 13px; font-weight: 700; color: var(--muted); }
+.f-eq {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14.5px; font-weight: 700; color: var(--text);
+  background: var(--surface2); padding: 6px 9px; border-radius: 8px;
+  margin-top: 4px; overflow-x: auto;
+}
+
+/* Question Grid Jumper */
+.q-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px;
+  margin-top: 10px;
+}
+.q-dot {
+  height: 36px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface2); color: var(--text); font-weight: 700; font-size: 13px;
+  cursor: pointer;
+}
+.q-dot.cur { border: 2px solid var(--primary); color: var(--primary); }
+.q-dot.ok { background: var(--good); color: #fff; border-color: var(--good); }
+.q-dot.ng { background: var(--bad); color: #fff; border-color: var(--bad); }
+.q-dot.ans { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* Bottom Navigation Bar */
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  background: var(--surface); border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 16px rgba(0,0,0,.08);
+}
+.nav-btn {
+  background: none; border: none; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 6px 2px; font-size: 11px; font-weight: 700; cursor: pointer;
+  border-radius: 10px;
+}
+.nav-btn .ico { font-size: 20px; line-height: 1; }
+.nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+
+.toggle-label {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13px;
+  font-weight: 600; color: var(--muted); cursor: pointer;
+}
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <div class="topbar-title">⚓ Ôn thi Kinh tế Vận chuyển</div>
+    <div class="topbar-sub">120 Lý thuyết • 8 BT Trắc nghiệm • 7 Tự luận • Công thức</div>
+  </div>
+  <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙 Tối</button>
+</header>
+
+<div id="jsWarnBanner" style="max-width:780px;margin:10px auto 0;padding:12px 14px;background:#fef3c7;color:#92400e;border:1.5px solid #f59e0b;border-radius:12px;font-size:14px;font-weight:600;">
+  ⚠️ Trình xem file này (Zalo / QuickLook iPhone) đang <b>chặn JavaScript</b> nên chưa bấm được nút! Hãy mở qua <b>link web</b> (Wi-Fi / Cloudflare) hoặc chọn <b>Mở bằng Chrome / trình duyệt HTML</b> trên Android nhé.
+</div>
+
+<main class="container">
+  <!-- TAB 1: THEORY QUIZ -->
+  <section id="tab-theory" class="tab-panel active">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-val" id="st-total">120</div><div class="stat-lbl">Tổng câu lọc</div></div>
+      <div class="stat-card"><div class="stat-val good" id="st-right">0</div><div class="stat-lbl">Đã làm đúng</div></div>
+      <div class="stat-card"><div class="stat-val bad" id="st-wrong">0</div><div class="stat-lbl">Cần ôn lại</div></div>
+    </div>
+
+    <div class="mode-bar">
+      <button class="btn btn-primary btn-sm" id="btnPractice" onclick="setTheoryMode('practice')">📖 Luyện tập</button>
+      <button class="btn btn-outline btn-sm" id="btnExam" onclick="startExam30()">⏱️ Thi thử 30 câu</button>
+      <label class="toggle-label"><input type="checkbox" id="chkShuffle" onchange="rebuildTheoryList()" /> Trộn câu & đáp án</label>
+      <button class="btn btn-warn btn-sm" onclick="resetProgress()" style="margin-left:auto">↺ Xóa tiến độ</button>
+    </div>
+
+    <div id="practiceControls">
+      <input class="search-input" id="searchBox" type="search" placeholder="🔍 Tìm nhanh câu hỏi theo từ khóa (VD: FIOS, Handysize, OPEX...)" oninput="rebuildTheoryList()" />
+      <div class="chip-row" id="topicChips"></div>
+    </div>
+
+    <div id="examBanner" class="timer-banner hidden">
+      <span id="examTimerText">⏱️ 25:00</span>
+      <span id="examAnsweredText">Đã chọn: 0/30</span>
+      <button class="btn btn-good btn-sm" id="btnSubmitExam" onclick="submitExam()">Nộp bài</button>
+    </div>
+
+    <div id="examResultCard" class="card hidden"></div>
+
+    <div class="prog-wrap"><div class="prog-fill" id="theoryProg" style="width:0%"></div></div>
+
+    <div class="card" id="theoryCard"></div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <b style="font-size:14px;">Danh sách câu nhanh</b>
+        <button class="btn btn-outline btn-sm" onclick="toggleGrid()">Ẩn / Hiện bảng câu</button>
+      </div>
+      <div class="q-grid hidden" id="theoryGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: CALCULATION MCQS -->
+  <section id="tab-calc" class="tab-panel">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <b style="color:var(--primary);">Tàu Dt = 13.000T (A–B–C–D)</b>
+        <button class="btn btn-outline btn-sm" onclick="toggleCalcStem()">📄 Ẩn / Hiện Đề bài</button>
+      </div>
+      <div id="calcStemWrap"></div>
+    </div>
+
+    <div class="card" id="calcCard"></div>
+
+    <div class="card">
+      <b style="font-size:14px;">Chọn nhanh câu 1 → 8:</b>
+      <div class="q-grid" id="calcGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: 7 ESSAY PROBLEMS -->
+  <section id="tab-essay" class="tab-panel">
+    <div class="card" style="background:linear-gradient(135deg,#0b2545,#134074);color:#fff;border:none;">
+      <div style="font-weight:800;font-size:16.5px;margin-bottom:6px;">🧭 Quy trình 5 bước giải MỌI bài Tự luận KTVC</div>
+      <div style="font-size:13.8px;line-height:1.55;opacity:.95;">
+        <b>B1:</b> Vẽ sơ đồ tuyến A→B→C→D, tìm hàng trên từng chặng (<i>Q<sub>i</sub></i>) & tổng <b>Q<sub>ch</sub>, QL<sub>ch</sub></b>.<br>
+        <b>B2:</b> Tính <b>t<sub>c</sub></b> (nhớ đổi <i>HL/h × 24</i>!), <b>t<sub>xd</sub></b>, <b>t<sub>f</sub></b> → <b>t<sub>đ</sub></b> → <b>t<sub>ch</sub></b>.<br>
+        <b>B3:</b> Tính các chỉ tiêu khai thác: <b>ε<sub>c</sub>, ε<sub>đ</sub>, α, P<sub>T</sub>(D<sub>t</sub>), P<sub>TL</sub>(D<sub>t</sub>)</b>.<br>
+        <b>B4:</b> Tính <b>Chi phí cố định</b> (chia <i>T<sub>kt</sub></i> nhân <i>t<sub>ch</sub></i> + QL) và <b>Chi phí biến đổi</b> (soi kỹ <b>FI / FILO / FO / Liner</b>!).<br>
+        <b>B5:</b> Chốt <b>UC(T), UC(TL), Doanh thu, Lợi nhuận</b> hoặc <b>Nhu cầu trọng tải D<sub>nc</sub></b>.
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <button class="btn btn-primary btn-sm" onclick="toggleAllEssays(true)">Mở hết lời giải</button>
+      <button class="btn btn-outline btn-sm" onclick="toggleAllEssays(false)">Thu gọn hết (để tự nhẩm)</button>
+    </div>
+
+    <div id="essayList"></div>
+  </section>
+
+  <!-- TAB 4: FORMULA CHEAT SHEET -->
+  <section id="tab-formula" class="tab-panel">
+    <div class="card" style="background:var(--warn-soft);border-color:rgba(217,119,6,.35);">
+      <b style="color:var(--warn);">⚡ 4 lỗi sinh viên VMU hay mất điểm nhất khi đi thi:</b>
+      <ul style="margin:6px 0 0;padding-left:18px;font-size:14px;">
+        <li>Quên đổi vận tốc <b>HL/giờ → HL/ngày</b> (phải <b>× 24</b>!).</li>
+        <li>Nhầm điều kiện làm hàng: <b>FI / FILO</b> chỉ trả <b>1 đầu DỠ</b>; <b>FIO / FIOS</b> trả <b>0 đồng</b>; <b>Liner</b> trả <b>2 đầu (2×Q)</b>.</li>
+        <li>Quên trừ thời gian sửa chữa để tìm <b>T<sub>kt</sub> = T<sub>công lịch</sub> – T<sub>sửa chữa</sub></b>.</li>
+        <li>Lấy nhầm tổng hàng xếp+dỡ làm Q<sub>ch</sub>: nhớ <b>Q<sub>ch</sub> = Tổng Xếp = Tổng Dỡ</b> (không cộng gộp 2 đầu!).</li>
+      </ul>
+    </div>
+    <div id="formulaList"></div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="theory" onclick="switchTab('theory')"><span class="ico">📝</span>Lý thuyết</button>
+  <button class="nav-btn" data-tab="calc" onclick="switchTab('calc')"><span class="ico">🧮</span>BT Trắc nghiệm</button>
+  <button class="nav-btn" data-tab="essay" onclick="switchTab('essay')"><span class="ico">✍️</span>7 Tự luận</button>
+  <button class="nav-btn" data-tab="formula" onclick="switchTab('formula')"><span class="ico">📐</span>Công thức</button>
+</nav>
+
+<script>
+const DATA = {"theory": [{"id": 1, "topic": "Tổng quan & Đặc điểm VTB", "q": "Theo quan điểm kinh tế, vận tải là một ngành sản xuất đặc biệt, thực hiện quá trình:", "options": ["Dịch chuyển hàng hóa và hành khách trong không gian", "Bốc dỡ hàng hóa và đưa đón hành khách trong không gian", "Lưu thông hàng hóa và dịch chuyển hành khách trong không gian", "Bốc dỡ hàng hóa và dịch chuyển hành khách trong không gian"], "ans": 0, "exp": "Bản chất kinh tế của sản xuất vận tải là thay đổi vị trí (dịch chuyển) đối tượng vận chuyển (hàng hóa, hành khách) trong không gian, không tạo ra sản phẩm vật chất mới."}, {"id": 2, "topic": "Tổng quan & Đặc điểm VTB", "q": "Theo quan điểm sản xuất kinh doanh, vận tải là:", "options": ["Một nghề dịch vụ công ích", "Một ngành kinh tế dịch vụ", "Một ngành công nghiệp sản xuất hàng hóa", "Một ngành sản xuất vật chất hữu hình"], "ans": 1, "exp": "Xét dưới góc độ sản xuất kinh doanh, vận tải là một ngành kinh tế dịch vụ vì sản phẩm của nó là dịch vụ di chuyển vô hình, quá trình sản xuất và tiêu thụ diễn ra đồng thời."}, {"id": 3, "topic": "Tổng quan & Đặc điểm VTB", "q": "Đặc điểm nào sau đây KHÔNG PHẢI của vận tải hàng hóa?", "options": ["Tạo ra sản phẩm mới", "Sản phẩm không tồn tại dưới hình thức vật chất có thể nhìn thấy được", "Môi trường sản xuất là không gian rộng lớn, luôn di động", "Tất cả các đáp án trên"], "ans": 0, "exp": "Vận tải KHÔNG tạo ra sản phẩm vật chất mới, nó chỉ làm tăng thêm giá trị của hàng hóa nhờ thay đổi vị trí không gian."}, {"id": 4, "topic": "Tổng quan & Đặc điểm VTB", "q": "Kinh tế vận tải biển thuộc lĩnh vực nào?", "options": ["Kinh tế vi mô", "Kinh tế ngoại thương", "Kinh tế vĩ mô", "Không đáp án nào đúng"], "ans": 0, "exp": "Kinh tế vận tải biển nghiên cứu cung - cầu thị trường ngành, chi phí doanh nghiệp tàu biển và cơ chế định giá cước nên thuộc phạm trù kinh tế vi mô ứng dụng."}, {"id": 5, "topic": "Tổng quan & Đặc điểm VTB", "q": "Kinh tế vận tải biển KHÔNG tập trung giải quyết vấn đề nào sau đây?", "options": ["Cần bao nhiêu hàng để đảm bảo cân bằng giữa cung và cầu cho một thị trường vận tải biển nhất định?", "Vì sao giá cả thị trường vận tải biển có sự tăng hoặc giảm trong các giai đoạn khác nhau?", "Những nhân tố nào tạo nên thị trường vận tải biển và có bao nhiêu loại thị trường này?", "Các yếu tố nào sẽ ảnh hưởng đến nguồn cung về tàu trên một thị trường trong một thời đoạn nhất định?"], "ans": 0, "exp": "Cầu vận tải biển là nhu cầu phái sinh từ thương mại hàng hóa; kinh tế vận tải biển nghiên cứu điều chỉnh cung đội tàu và giá cước theo cầu, không quyết định 'cần sản xuất bao nhiêu hàng'."}, {"id": 6, "topic": "Tổng quan & Đặc điểm VTB", "q": "Vấn đề nào KHÔNG được giải quyết trong kinh tế vận tải biển?", "options": ["Cần đầu tư loại tàu nào trên từng tuyến đường", "Nhà nước cần làm gì để hỗ trợ đội tàu quốc gia", "Chi phí tổ chức 1 chuyến đi", "Xác định giá cước trên thị trường tàu chuyến"], "ans": 1, "exp": "Chính sách hỗ trợ vĩ mô của Nhà nước thuộc kinh tế chính trị / quản lý nhà nước về hàng hải, còn đầu tư tàu, tính chi phí chuyến đi và định giá cước là trọng tâm kinh tế vận tải biển."}, {"id": 7, "topic": "Tổng quan & Đặc điểm VTB", "q": "Vận chuyển hàng hóa bằng đường biển chiếm khoảng bao nhiêu phần trăm KHỐI LƯỢNG vận chuyển hàng hóa trên thế giới (theo giáo trình KTVC - VMU)?", "options": ["70%", "80%", "90%", "95%"], "ans": 2, "exp": "Lưu ý đi thi VMU: Ngân hàng câu hỏi KTVC chọn chuẩn 90% về khối lượng (và 70% về giá trị). Dù báo cáo UNCTAD mới ghi >80%, bộ trắc nghiệm giáo trình VMU lấy mốc 90%."}, {"id": 8, "topic": "Tổng quan & Đặc điểm VTB", "q": "Tỷ trọng về GIÁ TRỊ hàng hóa vận chuyển bằng đường biển trong thương mại thế giới là:", "options": ["70%", "80%", "60%", "90%"], "ans": 0, "exp": "Vận tải biển chiếm ~90% về khối lượng nhưng ~70% về giá trị (vì phần hàng hóa giá trị cực cao như chip, dược phẩm, vàng thường đi bằng đường hàng không)."}, {"id": 9, "topic": "Tổng quan & Đặc điểm VTB", "q": "Đâu KHÔNG PHẢI là đặc điểm của vận tải biển?", "options": ["Thích hợp với chuyên chở những hàng hóa đòi hỏi thời gian giao hàng nhanh", "Nhu cầu vận tải biển là nhu cầu phát sinh từ nhu cầu mua bán hàng hóa", "Vận tải biển có tính hội nhập cao", "Thích hợp với chuyên chở trên cự ly rất dài, khối lượng lớn"], "ans": 0, "exp": "Tốc độ tàu biển chậm nên KHÔNG thích hợp với hàng đòi hỏi giao siêu nhanh (đó là ưu thế của đường hàng không)."}, {"id": 10, "topic": "Tổng quan & Đặc điểm VTB", "q": "Đặc điểm nào sau đây KHÔNG PHẢI là của vận tải biển?", "options": ["Năng lực thông qua một số tuyến đường biển bị hạn chế", "Vận tải biển chỉ chở những mặt hàng có khối lượng lớn", "Vận tải biển có tính hội nhập cao", "Tất cả đều sai"], "ans": 1, "exp": "Vận tải biển chở được hầu hết mọi loại hàng (từ hàng rời siêu lớn đến hàng lẻ LCL đóng ghép container), không phải 'chỉ chở hàng khối lượng lớn'."}, {"id": 11, "topic": "Tổng quan & Đặc điểm VTB", "q": "Đâu là đặc điểm KHÁC BIỆT của vận tải biển so với các phương thức vận tải khác đang tồn tại hiện nay?", "options": ["Vận tải biển thích hợp với chuyên chở trên cự ly dài", "Vận tải biển có thể chuyên chở mọi loại hàng trong buôn bán quốc tế", "Vận tải biển có tính hội nhập cao", "Môi trường sản xuất rộng lớn và tiềm ẩn nhiều rủi ro"], "ans": 1, "exp": "Theo bộ đáp án chuẩn VMU: khả năng chuyên chở hầu như mọi loại hàng hóa trong thương mại quốc tế (hàng khô, lỏng, khí, container, siêu trường siêu trọng) là nét khác biệt nổi trội nhất."}, {"id": 12, "topic": "Tổng quan & Đặc điểm VTB", "q": "Đâu là đặc điểm khiến vận tải biển có ƯU THẾ hơn các phương thức vận tải khác?", "options": ["Vận chuyển với cự ly dài", "Vận chuyển với năng lực vận chuyển lớn", "Vận chuyển trong không gian rộng lớn", "Vận chuyển có tính hội nhập cao"], "ans": 1, "exp": "Năng lực chuyên chở khổng lồ (tàu 200.000–400.000 DWT hoặc 24.000 TEU) tạo nên lợi thế kinh tế nhờ quy mô vượt trội."}, {"id": 13, "topic": "Tổng quan & Đặc điểm VTB", "q": "Đâu là đặc điểm khiến các phương thức vận tải khác có ưu thế hơn vận tải biển?", "options": ["Vận chuyển với cự ly dài", "Vận chuyển với năng lực vận chuyển lớn", "Vận chuyển với giá thành thấp", "Vận chuyển với tốc độ nhanh"], "ans": 3, "exp": "Nhược điểm chính của vận tải biển là tốc độ khai thác thấp hơn so với hàng không, đường bộ và đường sắt cao tốc."}, {"id": 14, "topic": "Tổng quan & Đặc điểm VTB", "q": "Với loại hàng hóa ưu tiên GIÁ THÀNH vận chuyển, phương thức nào chiếm ưu thế lớn nhất?", "options": ["Vận tải đường ống", "Vận tải đường biển", "Vận tải đường hàng không", "Vận tải đường sắt"], "ans": 1, "exp": "Đường biển có giá thành đơn vị (USD/tấn-hải lý) rẻ nhất trong các phương thức vận tải thương mại quốc tế phổ biến."}, {"id": 15, "topic": "Tổng quan & Đặc điểm VTB", "q": "Với loại hàng hóa ưu tiên TỐC ĐỘ vận chuyển, phương thức nào chiếm ưu thế lớn nhất?", "options": ["Vận tải đường hàng không", "Vận tải đường sắt", "Vận tải đường ống", "Vận tải đường biển"], "ans": 0, "exp": "Đường hàng không có tốc độ nhanh nhất, phù hợp hàng giá trị cao, hàng khẩn cấp, dễ hư hỏng."}, {"id": 16, "topic": "Tổng quan & Đặc điểm VTB", "q": "Đặc điểm của môi trường sản xuất vận tải biển là:", "options": ["Không giới hạn", "Thay đổi", "Tiềm ẩn nhiều rủi ro", "Cả 3 đáp án trên"], "ans": 3, "exp": "Môi trường biển trải dài toàn cầu (không giới hạn), thời tiết/thủy văn luôn biến động và tiềm ẩn nhiều rủi ro thiên tai, cướp biển, đâm va."}, {"id": 17, "topic": "Tổng quan & Đặc điểm VTB", "q": "Sự ra đời của vận tải container đường biển khiến giá cước trung bình quốc tế giảm xuống thể hiện vai trò gì đối với kinh tế thế giới?", "options": ["Vận tải đường biển thúc đẩy thương mại quốc tế phát triển", "Vận tải đường biển góp phần làm thay đổi cơ cấu hàng hóa và cơ cấu thị trường trong buôn bán quốc tế", "Vận tải đường biển là yếu tố không tách rời thương mại quốc tế", "Vận tải đường biển có giá thành thấp hơn các phương thức vận tải khác"], "ans": 0, "exp": "Giảm chi phí vận chuyển giúp hàng hóa dễ vượt rào cản khoảng cách và giá cả, từ đó trực tiếp mở rộng quy mô và thúc đẩy thương mại quốc tế."}, {"id": 18, "topic": "Tổng quan & Đặc điểm VTB", "q": "Sự ra đời của vận chuyển container giúp Hàn Quốc dễ dàng xây dựng nhà máy chế tạo linh kiện điện tử ở Việt Nam hơn. Điều này thể hiện vai trò gì?", "options": ["Vận tải đường biển thúc đẩy thương mại quốc tế phát triển", "Vận tải đường biển góp phần làm thay đổi cơ cấu hàng hóa và cơ cấu thị trường trong buôn bán quốc tế", "Vận tải đường biển là yếu tố không tách rời thương mại quốc tế", "Vận tải đường biển có giá thành thấp hơn các phương thức vận tải khác"], "ans": 1, "exp": "Dịch chuyển chuỗi cung ứng sản xuất (Samsung, LG sang Việt Nam) làm thay đổi hẳn cơ cấu mặt hàng xuất khẩu (tăng tỷ trọng điện tử) và cơ cấu thị trường."}, {"id": 19, "topic": "Tổng quan & Đặc điểm VTB", "q": "Sự ra đời của công nghệ container giúp vận tải biển:", "options": ["Tăng năng suất làm hàng cho tàu tại cảng", "Tăng lợi thế nhờ quy mô", "Giúp tăng chi phí tồn kho", "Cả 3 phương án trên"], "ans": 0, "exp": "Container tiêu chuẩn hóa giúp cơ giới hóa xếp dỡ bằng cẩu giàn cực nhanh, tăng năng suất làm hàng tại cảng và rút ngắn thời gian tàu đỗ (lưu ý C sai vì container giúp giảm tồn kho)."}, {"id": 20, "topic": "Tổng quan & Đặc điểm VTB", "q": "Sự ra đời của công nghệ container giúp hình thành hệ thống vận tải biển tích hợp, vì sao?", "options": ["Vì giảm chi phí đơn vị vận chuyển", "Vì quốc tế hóa quá trình vận chuyển", "Vì tiêu chuẩn hóa đơn vị vận chuyển", "Cả 3 phương án trên"], "ans": 2, "exp": "Tiêu chuẩn hóa kích thước vỏ container (ISO 20ft/40ft) cho phép chuyển tải trơn tru giữa tàu biển – xe tải – đường sắt mà không phải mở hàng, tạo thành hệ thống vận tải tích hợp."}, {"id": 21, "topic": "Tổng quan & Đặc điểm VTB", "q": "Các yếu tố nào sau đây KHÔNG PHẢI yếu tố hình thành tính kinh tế trong vận chuyển hàng hóa bằng đường biển?", "options": ["Vận tải biển có chi phí cho một đơn vị vận chuyển thấp", "Lợi thế nhờ quy mô vận chuyển lớn", "Bốc xếp hàng hóa hiệu quả", "Vận chuyển đa phương thức"], "ans": 3, "exp": "Theo giáo trình KTVC (3 trụ cột tính kinh tế của VTB): Chi phí đơn vị thấp, Lợi thế nhờ quy mô, và Bốc xếp hàng hiệu quả. Vận chuyển đa phương thức là hình thức tổ chức quá trình vận tải."}, {"id": 22, "topic": "Tổng quan & Đặc điểm VTB", "q": "Vận tải biển có lợi thế kinh tế nhờ quy mô vì:", "options": ["Chi phí vận chuyển thấp hơn khi vận chuyển nhiều hơn", "Giảm chi phí biến đổi trên một đơn vị vận chuyển khi vận chuyển nhiều hơn", "Tiết kiệm chi phí cố định trên một đơn vị vận chuyển khi vận chuyển với quy mô lớn hơn", "Giảm chi phí tồn kho cho chủ hàng khi vận chuyển nhiều hơn"], "ans": 2, "exp": "Khi tăng cỡ tàu / sản lượng chuyên chở, tổng chi phí cố định (thuyền viên, khấu hao, bảo hiểm, quản lý) được phân bổ cho nhiều tấn hàng hơn nên chi phí cố định/tấn giảm mạnh."}, {"id": 23, "topic": "Tổng quan & Đặc điểm VTB", "q": "Tính kinh tế trong vận chuyển hàng hóa bằng đường biển được thể hiện ở đặc điểm nào?", "options": ["Vận chuyển được tất cả các mặt hàng", "Vận chuyển khoảng cách xa", "Chi phí đơn vị vận chuyển rẻ", "Cả 3 đáp án trên"], "ans": 2, "exp": "Bản chất của tính kinh tế trong vận tải biển chính là chi phí trên một đơn vị vận chuyển (USD/tấn hoặc USD/TEU) rất rẻ."}, {"id": 24, "topic": "Tổng quan & Đặc điểm VTB", "q": "Hệ thống vận tải hàng hóa là toàn bộ quá trình vận chuyển hàng hóa được thiết kế để cho các thành phần của hệ thống có thể:", "options": ["Liên kết với nhau một cách có thu nhập đến mức cao nhất", "Liên kết với nhau một cách có hiệu quả đến mức cao nhất", "Hoàn toàn thích hợp cho mọi trường hợp", "Liên kết với nhau một cách an toàn đến mức cao nhất"], "ans": 1, "exp": "Mục tiêu thiết kế hệ thống vận tải là kết nối các mắt xích (cảng, tàu, kho bãi, đường nội địa) hoạt động đồng bộ với hiệu quả cao nhất."}, {"id": 25, "topic": "Tổng quan & Đặc điểm VTB", "q": "Thành phần nào KHÔNG thuộc Cơ sở vật chất kỹ thuật của hệ thống vận tải đường biển? (Dạng 1: so sánh chủ thể)", "options": ["Các chủ tàu biển", "Đường biển", "Hệ thống kho bãi và trang thiết bị của cảng", "Cảng biển"], "ans": 0, "exp": "Chủ tàu biển là chủ thể kinh tế / con người, KHÔNG phải cơ sở vật chất kỹ thuật."}, {"id": 26, "topic": "Tổng quan & Đặc điểm VTB", "q": "Thành phần nào KHÔNG thuộc Cơ sở vật chất kỹ thuật của hệ thống vận tải đường biển? (Dạng 2: yếu tố tự nhiên)", "options": ["Đội tàu biển", "Hệ thống kho bãi và trang thiết bị của cảng", "Các đại dương, các biển, kênh biển", "Cảng biển"], "ans": 2, "exp": "Lưu ý bẫy 2 câu gần giống nhau! Khi phương án có 'Các chủ tàu biển' -> chọn 'Các chủ tàu biển'. Khi 4 phương án gồm Đội tàu, Cảng, Kho bãi và 'Các đại dương, các biển, kênh biển' -> chọn C (đại dương/biển là điều kiện tự nhiên sẵn có, không phải CSVC kỹ thuật nhân tạo; theo đáp án ngân hàng đề VMU)."}, {"id": 27, "topic": "Tổng quan & Đặc điểm VTB", "q": "Đâu KHÔNG PHẢI vai trò của hệ thống kho bãi sau cảng?", "options": ["Là cửa ngõ quốc tế xuất khẩu hàng hóa", "Giảm thiểu ùn tắc tại cảng", "Cung cấp các dịch vụ giá trị gia tăng (GTGT) cho hàng hóa"], "ans": 0, "exp": "Cảng biển mới là cửa ngõ quốc tế xuất nhập khẩu hàng hóa; hệ thống kho bãi sau cảng (ICD/depot) có vai trò giảm ùn tắc cho cảng chính và cung cấp dịch vụ GTGT (đóng gói, phân loại, gom hàng)."}, {"id": 28, "topic": "Tổng quan & Đặc điểm VTB", "q": "Người vận tải cung cấp dịch vụ liên tục sẽ KHÔNG giúp cho các ngành sản xuất vật chất khác ở khâu nào sau đây?", "options": ["Hoạt động sản xuất kinh doanh được tiến hành liên tục, không bị gián đoạn", "Không phải dự trữ khối lượng lớn nguyên vật liệu", "Giảm được chi phí tồn kho nguyên vật liệu", "Giảm được rủi ro trong sản xuất kinh doanh"], "ans": 3, "exp": "Theo đáp án chuẩn VMU: vận tải liên tục giúp sản xuất không gián đoạn, giảm dự trữ và giảm chi phí tồn kho nguyên vật liệu; còn rủi ro chung trong sản xuất kinh doanh (thị trường, công nghệ, tài chính) không do tần suất vận tải quyết định."}, {"id": 29, "topic": "Tổng quan & Đặc điểm VTB", "q": "1 hải lý (Nautical Mile - HL) bằng bao nhiêu mét?", "options": ["1825 m", "1582 m", "1285 m", "1852 m"], "ans": 3, "exp": "Quy ước quốc tế chính xác: 1 hải lý = 1.852 m (= 1,852 km)."}, {"id": 30, "topic": "Phân loại VTB & Đội tàu", "q": "Vận tải đơn phương thức và đa phương thức thuộc phân loại vận tải đường biển nào?", "options": ["Theo tổ chức quá trình vận tải (cách thức tổ chức quá trình vận tải)", "Theo hình thức tổ chức chạy tàu", "Theo khu vực vận hành", "Theo tính chất vận tải"], "ans": 0, "exp": "Phân loại theo cách thức tổ chức quá trình vận tải gồm: Vận tải đơn phương thức và Vận tải đa phương thức."}, {"id": 31, "topic": "Phân loại VTB & Đội tàu", "q": "Vận tải tàu chuyến và vận tải tàu định tuyến thuộc phân loại vận tải đường biển nào?", "options": ["Theo khu vực vận hành", "Theo hình thức tổ chức chạy tàu (khai thác tàu)", "Theo tính chất vận tải", "Theo cách thức tổ chức quá trình vận tải"], "ans": 1, "exp": "Phân loại theo hình thức tổ chức chạy tàu / khai thác tàu gồm: Tàu chuyến (Tramp) và Tàu định tuyến (Liner)."}, {"id": 32, "topic": "Phân loại VTB & Đội tàu", "q": "Vận tải biển ven biển và viễn dương thuộc phân loại vận tải đường biển nào?", "options": ["Theo tổ chức quá trình vận tải", "Theo khu vực vận hành", "Theo giới hạn thương mại", "Theo hình thức tổ chức chạy tàu"], "ans": 1, "exp": "Theo khu vực vận hành (phạm vi địa lý): vận tải ven biển, vận tải biển gần (short-sea) và vận tải viễn dương (deep-sea)."}, {"id": 33, "topic": "Phân loại VTB & Đội tàu", "q": "Vận chuyển container đường biển Bắc-Nam Việt Nam, vận chuyển than Indonesia-Việt Nam là ví dụ của phân loại nào?", "options": ["Theo tổ chức quá trình vận tải", "Theo khu vực vận hành", "Theo giới hạn thương mại", "Theo đối tượng phục vụ"], "ans": 1, "exp": "Bắc-Nam Việt Nam (nội địa/ven biển) và Indonesia-Việt Nam (nội vùng/biển gần) đều là phân loại theo khu vực vận hành."}, {"id": 34, "topic": "Phân loại VTB & Đội tàu", "q": "Loại hình vận tải cung cấp dịch vụ trong một khu vực nhất định, bao gồm vận tải giữa các nước nội vùng và vận tải ven biển nội địa là:", "options": ["Vận tải liên lục địa", "Vận tải biển gần", "Vận tải viễn dương", "Vận tải lục địa"], "ans": 1, "exp": "Vận tải biển gần (Short-sea shipping) bao gồm vận tải ven biển nội địa và giữa các quốc gia trong cùng một khu vực (như Hải Phòng – Hồng Kông)."}, {"id": 35, "topic": "Phân loại VTB & Đội tàu", "q": "Vận tải biển từ Hải Phòng sang Hồng Kông được xếp vào loại vận tải gì?", "options": ["Vận tải liên vùng", "Vận tải lục địa", "Vận tải liên lục địa", "Vận tải biển gần"], "ans": 3, "exp": "Hải Phòng – Hồng Kông nằm trong cùng khu vực Đông Á/Đông Nam Á cự ly ngắn nên thuộc vận tải biển gần (Short-sea)."}, {"id": 36, "topic": "Phân loại VTB & Đội tàu", "q": "Vận tải tích hợp được thể hiện rõ nét nhất trong hình thức khai thác nào sau đây?", "options": ["Thuê tàu định hạn", "Thuê tàu trần", "Thuê tàu định tuyến", "Thuê tàu chuyến"], "ans": 2, "exp": "Vận tải định tuyến (đặc biệt là hãng tàu container liner) tích hợp chặt chẽ cảng biển, kho bãi, đường sắt, xe tải tạo chuỗi door-to-door."}, {"id": 37, "topic": "Phân loại VTB & Đội tàu", "q": "Vận tải định tuyến (Liner) là hình thức cung cấp dịch vụ vận chuyển:", "options": ["Có tính chất thường xuyên trên các tuyến cố định", "Tàu chạy giữa các cảng cố định theo một lịch trình chạy tàu đã được lập và công bố trước", "Cả A và B", "Không phải các đáp án trên"], "ans": 2, "exp": "Tàu định tuyến chạy thường xuyên giữa các cảng cố định theo lịch trình công bố trước (Hàng tìm tàu)."}, {"id": 38, "topic": "Phân loại VTB & Đội tàu", "q": "Đặc điểm nào KHÔNG PHẢI là của vận tải định tuyến?", "options": ["Giá cước theo thỏa thuận giữa chủ tàu với từng khách hàng", "Dịch vụ liên tục, thường xuyên", "Hàng tìm tàu", "Một tàu chở nhiều loại hàng của nhiều chủ hàng"], "ans": 0, "exp": "Vận tải định tuyến áp dụng biểu cước định sẵn (Tariff) công bố trước; còn 'giá cước thỏa thuận với từng khách hàng' là đặc trưng của tàu chuyến (Tramp)."}, {"id": 39, "topic": "Phân loại VTB & Đội tàu", "q": "Loại tàu nào KHÔNG sử dụng trong vận tải tàu định tuyến?", "options": ["Tàu container", "Tàu hàng tổng hợp (MPP)", "Tàu hàng bách hóa", "Tàu hàng rời"], "ans": 3, "exp": "Tàu hàng rời (Bulk Carrier) chở nguyên tàu theo hợp đồng chuyến (Tramp), không chạy định tuyến."}, {"id": 40, "topic": "Phân loại VTB & Đội tàu", "q": "Loại tàu nào chiếm tỷ trọng lớn nhất hiện nay trong vận tải tàu định tuyến?", "options": ["Tàu container (Container ship)", "Tàu hàng tổng hợp (MPP)", "Tàu hàng bách hóa (General cargo ship)", "Tàu RO-RO (Ro-Ro ship)"], "ans": 0, "exp": "Tàu container là lực lượng chủ lực, chiếm tỷ trọng áp đảo trong vận tải định tuyến hiện đại."}, {"id": 41, "topic": "Phân loại VTB & Đội tàu", "q": "Vận tải tàu chuyến (Tramp) là hình thức cung cấp dịch vụ vận chuyển:", "options": ["Không thường xuyên, không theo tuyến cố định, không có lịch trình công bố từ trước", "Theo yêu cầu của người thuê tàu trên cơ sở của các hợp đồng thuê tàu chuyến", "Cả A và B", "Tất cả đều sai"], "ans": 2, "exp": "Tàu chuyến hoạt động linh hoạt theo yêu cầu thuê từng chuyến của chủ hàng (Tàu tìm hàng), không có tuyến và lịch trình cố định."}, {"id": 42, "topic": "Phân loại VTB & Đội tàu", "q": "Vận tải tàu chuyến là kiểu cung cấp dịch vụ mà theo đó:", "options": ["Người vận tải phải đưa tàu đến những nơi hàng hóa cần đến trong hợp đồng vận chuyển", "Người giao hàng phải đưa hàng đến những nơi mà tàu đến và đi", "Một tàu thường chở nhiều loại hàng", "Trong một chuyến đi tàu thường phục vụ cho nhiều chủ hàng theo một hợp đồng vận chuyển"], "ans": 0, "exp": "Đặc trưng của tàu chuyến là 'Tàu tìm hàng': chủ tàu điều tàu đến cảng xếp/dỡ theo đúng yêu cầu hợp đồng thuê tàu chuyến (C/P)."}, {"id": 43, "topic": "Phân loại VTB & Đội tàu", "q": "Đặc điểm nào KHÔNG PHẢI là của vận tải tàu chuyến?", "options": ["Một tàu thường chở một loại hàng", "Giá cước đồng hạng do chủ tàu tự xây dựng", "Tuyến vận chuyển không cố định", "Tàu tìm hàng"], "ans": 1, "exp": "Giá cước tàu chuyến được thỏa thuận tự do theo cung-cầu từng chuyến (không phải biểu cước đồng hạng cố định do chủ tàu tự xây dựng)."}, {"id": 44, "topic": "Phân loại VTB & Đội tàu", "q": "Hình thức tổ chức vận tải tàu chuyến thích hợp với các mặt hàng:", "options": ["Không yêu cầu về khối lượng và tần suất", "Khối lượng lớn, tần suất đều đặn", "Tần suất đều đặn và không yêu cầu về khối lượng", "Tần suất không đều đặn, khối lượng lớn"], "ans": 3, "exp": "Tàu chuyến phù hợp hàng rời khối lượng lớn (than, quặng, ngũ cốc, dầu thô) nhưng nhu cầu vận chuyển không đều đặn theo lịch cố định."}, {"id": 45, "topic": "Phân loại VTB & Đội tàu", "q": "Loại tàu nào hầu như KHÔNG sử dụng (không thích hợp khai thác) trong vận tải tàu chuyến?", "options": ["Tàu chở hàng rời khô khối lượng lớn", "Tàu hàng bách hóa", "Tàu chở dầu", "Tàu chở container"], "ans": 3, "exp": "Tàu container khai thác chủ yếu theo hình thức vận tải định tuyến (Liner), hầu như không chạy theo kiểu tàu chuyến lẻ."}, {"id": 46, "topic": "Phân loại VTB & Đội tàu", "q": "Nhiệm vụ của đại lý tàu biển trong vận tải tàu chuyến là:", "options": ["Thu xếp thủ tục tàu biển ra vào cảng và hoạt động tại cảng", "Là trung gian giúp người khai thác tàu tìm hàng cho tàu", "Quản lý vỏ container giúp các hãng tàu", "Tất cả các phương án trên"], "ans": 0, "exp": "Đại lý tàu biển (Shipping Agent) lo thủ tục tàu ra vào cảng, hoa tiêu, cung ứng, làm hàng tại cảng. (Tìm hàng cho tàu là nhiệm vụ của Môi giới thuê tàu - Shipbroker; quản lý vỏ cont là của đại lý hãng tàu container)."}, {"id": 47, "topic": "Phân loại VTB & Đội tàu", "q": "Trọng tải toàn bộ (DWT - Deadweight Tonnage) bao gồm những thành phần trọng lượng nào?", "options": ["Khối lượng hàng hóa, nhiên liệu, vỏ tàu, máy móc trên tàu", "Khối lượng vỏ tàu, máy móc", "Khối lượng hàng hóa, nhiên liệu, thuyền viên, hành lý, cung ứng", "Khối lượng hàng hóa"], "ans": 2, "exp": "DWT = Hàng hóa (trọng tải thực chở Dt) + Nhiên liệu, nước ngọt, dự trữ, thuyền viên & hành lý. KHÔNG bao gồm trọng lượng bản thân vỏ tàu & máy móc (LDT)."}, {"id": 48, "topic": "Phân loại VTB & Đội tàu", "q": "Thời gian hoạt động thương mại của tàu biển KHÔNG bao gồm thời gian nào sau đây?", "options": ["Thời gian tàu sửa chữa bảo dưỡng", "Thời gian tàu chạy có hàng", "Thời gian tàu chạy không hàng", "Thời gian tàu làm hàng tại cảng"], "ans": 0, "exp": "Thời gian sửa chữa, bảo dưỡng (lên đà) là thời gian tàu ngừng khai thác (không hoạt động thương mại)."}, {"id": 49, "topic": "Phân loại VTB & Đội tàu", "q": "Loại tàu nào KHÔNG thuộc nhóm tàu chở hàng lỏng?", "options": ["Tàu chở dầu thô", "Tàu chở sản phẩm dầu", "Tàu chở khí thiên nhiên lỏng (LNG)", "Tàu chở hàng rời đổ đống"], "ans": 3, "exp": "Tàu chở hàng rời đổ đống (Dry Bulk Carrier) thuộc nhóm tàu chở hàng khô."}, {"id": 50, "topic": "Phân loại VTB & Đội tàu", "q": "Loại tàu nào có cỡ LỚN NHẤT trong nhóm tàu chở hàng lỏng?", "options": ["Tàu chở dầu thô", "Tàu chở sản phẩm dầu", "Tàu chở khí thiên nhiên lỏng", "Tàu chở ga hóa lỏng"], "ans": 0, "exp": "Tàu chở dầu thô cỡ siêu lớn (VLCC 200k–320k DWT, ULCC >320k DWT) là lớn nhất nhóm hàng lỏng."}, {"id": 51, "topic": "Phân loại VTB & Đội tàu", "q": "ULCC và VLCC là gì?", "options": ["Tàu chở dầu thô cỡ siêu lớn", "Tàu chở hàng container", "Tàu chở hàng rời khối lượng lớn", "Tàu chở hàng RO-RO"], "ans": 0, "exp": "VLCC (Very Large Crude Carrier) và ULCC (Ultra Large Crude Carrier) là các cỡ tàu chở dầu thô siêu trọng tải. (Lưu ý: Triple E là tàu container, VLOC/Capesize là tàu quặng/hàng rời)."}, {"id": 52, "topic": "Phân loại VTB & Đội tàu", "q": "Loại tàu nào sau đây là tàu dầu?", "options": ["Triple E", "Capesize", "VLCC", "VLOC"], "ans": 2, "exp": "VLCC là tàu dầu thô siêu lớn. Triple E là tàu container của Maersk; Capesize là tàu hàng rời lớn; VLOC là tàu chở quặng siêu lớn."}, {"id": 53, "topic": "Phân loại VTB & Đội tàu", "q": "Loại tàu nào KHÔNG thuộc nhóm tàu chở hàng khô?", "options": ["Oil product tanker", "Dry bulk carrier", "Container vessel", "General cargo ship"], "ans": 0, "exp": "Oil product tanker (tàu chở sản phẩm dầu) thuộc nhóm tàu chở hàng lỏng."}, {"id": 54, "topic": "Phân loại VTB & Đội tàu", "q": "Loại tàu nào có cỡ LỚN NHẤT trong nhóm tàu chở hàng khô?", "options": ["Tàu Container", "Tàu hàng khô tổng hợp", "Tàu hàng bách hóa", "Tàu hàng rời đổ đống (Dry Bulk Carrier)"], "ans": 3, "exp": "Tàu hàng rời đổ đống (như VLOC Valemax đạt tới 400.000 DWT) có cỡ trọng tải lớn nhất trong nhóm tàu chở hàng khô."}, {"id": 55, "topic": "Phân loại VTB & Đội tàu", "q": "Loại tàu nào có NĂNG SUẤT CAO NHẤT trong nhóm tàu chở hàng khô?", "options": ["Tàu hàng bách hóa", "Tàu hàng khô tổng hợp", "Tàu chở hàng đông lạnh", "Tàu container"], "ans": 3, "exp": "Tàu container có tốc độ khai thác cao và tốc độ xếp dỡ cực nhanh bằng cẩu chuyên dụng nên đạt năng suất khai thác cao nhất."}, {"id": 56, "topic": "Phân loại VTB & Đội tàu", "q": "Loại tàu nào cho phép làm hàng theo phương ngang trong nhóm tàu chở hàng khô?", "options": ["Tàu hàng bách hóa", "Tàu hàng khô tổng hợp", "Tàu hàng rời đổ đống", "Tàu chở hàng trên các thiết bị có bánh lăn (Ro-Ro)"], "ans": 3, "exp": "Tàu Ro-Ro (Roll-on/Roll-off) sử dụng cầu dẫn cho xe/hàng có bánh lăn tự chạy lên xuống theo phương ngang."}, {"id": 57, "topic": "Phân loại VTB & Đội tàu", "q": "Cỡ tàu hàng rời khô Handysize có trọng tải khoảng:", "options": ["60.000 DWT – 80.000 DWT", "10.000 DWT – 20.000 DWT", "20.000 DWT – 40.000 DWT", "40.000 DWT – 60.000 DWT"], "ans": 2, "exp": "Phân cỡ tàu hàng rời phổ biến: Handysize (20k–40k DWT), Handymax/Supramax (40k–60k DWT), Panamax (60k–80k DWT), Capesize (>80k DWT)."}, {"id": 58, "topic": "Phân loại VTB & Đội tàu", "q": "Tàu hàng rời 55.000 DWT được xếp vào loại tàu nào?", "options": ["Tàu Panamax", "Tàu Supramax", "Tàu Capesize", "Tàu Handysize"], "ans": 1, "exp": "Supramax nằm trong dải 50.000 – 60.000 DWT (là phiên bản lớn hơn của Handymax)."}, {"id": 59, "topic": "Phân loại VTB & Đội tàu", "q": "Tên gọi của cỡ tàu hàng rời khô bé nhất là:", "options": ["Feeder", "Handysize", "Supramax", "Aframax"], "ans": 1, "exp": "Trong nhóm tàu hàng rời khô (Bulk Carrier), Handysize là cỡ nhỏ nhất. (Feeder là tàu container nhỏ, Aframax là tàu dầu)."}, {"id": 60, "topic": "Phân loại VTB & Đội tàu", "q": "Cỡ tàu Capesize thích hợp chuyên chở loại hàng nào?", "options": ["Cà phê", "Đá phốt phát", "Ngũ cốc", "Quặng sắt – Than đá"], "ans": 3, "exp": "Capesize (>80.000–180.000+ DWT) chuyên chở quặng sắt và than đá khối lượng cực lớn trên tuyến viễn dương (không qua được kênh đào Panama cũ)."}, {"id": 61, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Hàng hóa được vận chuyển bằng đường biển theo hoạt động kinh tế được chia thành các nhóm chủ yếu gồm:", "options": ["5 nhóm", "8 nhóm", "6 nhóm", "7 nhóm"], "ans": 0, "exp": "5 nhóm hàng theo hoạt động kinh tế (Martin Stopford): (1) Năng lượng, (2) Công nghiệp kim loại, (3) Nông nghiệp, (4) Lâm nghiệp, (5) Các ngành công nghiệp khác."}, {"id": 62, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Trong số các nhóm hàng chủ yếu được vận chuyển bằng đường biển theo hoạt động kinh tế, nhóm có TỶ TRỌNG (khối lượng) LỚN NHẤT là:", "options": ["Thương mại công nghiệp kim loại", "Thương mại năng lượng", "Sản phẩm lâm nghiệp", "Thương mại hàng nông nghiệp"], "ans": 1, "exp": "Thương mại năng lượng (dầu thô, sản phẩm dầu, than nhiệt, LNG) chiếm tỷ trọng khối lượng lớn nhất trong vận tải biển toàn cầu (~40%)."}, {"id": 63, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Trong các nhóm hàng theo hoạt động kinh tế, nhóm có TỶ TRỌNG NHỎ NHẤT nhưng chiếm GIÁ TRỊ NHIỀU NHẤT là:", "options": ["Thương mại công nghiệp kim loại", "Thương mại hàng nông nghiệp", "Những ngành công nghiệp khác", "Thương mại năng lượng"], "ans": 2, "exp": "Nhóm 'Những ngành công nghiệp khác' (hàng chế biến, máy móc, điện tử, hàng tiêu dùng đóng container) có khối lượng nhỏ nhưng giá trị thương mại lớn nhất."}, {"id": 64, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Đặc điểm nào KHÔNG PHẢI đặc điểm chính của hàng rời khô?", "options": ["Thường vận chuyển nguyên hầm, nguyên tàu", "Đòi hỏi thời gian giao hàng nhanh", "Có tính đồng nhất cao", "Nhu cầu vận chuyển lớn"], "ans": 1, "exp": "Hàng rời khô (quặng, than, ngũ cốc) có giá trị đơn vị thấp, ưu tiên giá cước rẻ hơn tốc độ nên không đòi hỏi giao hàng nhanh."}, {"id": 65, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Mặt hàng nào KHÔNG thuộc nhóm hàng rời khô chính (Major Bulks)?", "options": ["Than", "Quặng sắt", "Ngũ cốc", "Quặng niken (hoặc Xi măng / Sắt thành phẩm)"], "ans": 3, "exp": "Nhóm hàng rời khô chính gồm Quặng sắt, Than, Ngũ cốc (và mở rộng thêm Bôxit, Phốt phát). Quặng niken, xi măng, sắt thép thành phẩm không thuộc nhóm hàng rời chính."}, {"id": 66, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Mặt hàng nào thuộc nhóm hàng rời khô thứ cấp (Minor Bulks) theo phân loại 3 nhóm hàng rời chính?", "options": ["Gỗ dăm", "Quặng phi kim", "Quặng bôxit", "Cả 3 đáp án trên"], "ans": 3, "exp": "Theo câu hỏi giáo trình (tính 3 nhóm hàng rời chính là Than, Quặng sắt, Ngũ cốc), cả gỗ dăm, quặng phi kim và bôxit đều xếp vào nhóm hàng rời thứ cấp."}, {"id": 67, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Mặt hàng nào sau đây bị ảnh hưởng rõ rệt nhất bởi tính thời vụ?", "options": ["Quặng sắt", "Than – Ngũ cốc", "Gỗ dăm", "Không đáp án nào đúng"], "ans": 1, "exp": "Ngũ cốc phụ thuộc mùa vụ thu hoạch nông nghiệp; Than đá phụ thuộc nhu cầu sưởi ấm mùa đông / phát điện mùa hè."}, {"id": 68, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Nhu cầu vận chuyển trong vận tải biển là:", "options": ["Mọi yêu cầu từ khách hàng", "Những yêu cầu hợp lý của khách hàng", "Những yêu cầu hợp lý của khách hàng phù hợp với quyền lợi và khả năng đáp ứng của người vận tải", "Những yêu cầu hợp lý của khách hàng, không quan tâm tới các điều kiện của người vận tải"], "ans": 2, "exp": "Nhu cầu vận chuyển có khả năng thanh toán là các yêu cầu hợp lý và tương thích với quyền lợi, năng lực đáp ứng của người vận tải."}, {"id": 69, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Nhu cầu vận chuyển được hình thành KHÔNG do sự phân bổ của yếu tố nào sau đây?", "options": ["Sự phân bổ của các cảng biển", "Sự phân công chuyên môn hóa", "Sự phân bổ của các trung tâm kinh tế", "Sự phân bổ tài nguyên thiên nhiên"], "ans": 0, "exp": "Cảng biển là hạ tầng phục vụ nhu cầu vận tải chứ không phải nguyên nhân gốc rễ sinh ra nhu cầu buôn bán/vận chuyển hàng hóa."}, {"id": 70, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Các quốc gia như Nhật Bản, Hàn Quốc có xu hướng nhập khẩu nguyên liệu công nghiệp bằng đường biển nhiều hơn Australia, Brazil, nguyên nhân chính là:", "options": ["Do sự phân bố tài nguyên trên phạm vi quốc tế", "Do lịch sử văn hóa", "Do sự phân bố lực lượng lao động", "Cả 3 phương án trên"], "ans": 0, "exp": "Nhật Bản, Hàn Quốc nghèo tài nguyên khoáng sản (quặng, than, dầu) trong khi Australia, Brazil lại giàu tài nguyên -> chênh lệch phân bố tài nguyên địa lý."}, {"id": 71, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Việt Nam có ngành dệt may phát triển, gia công và xuất khẩu sang Châu Âu, nguyên nhân chính là do:", "options": ["Do sự phân bố tài nguyên trên phạm vi quốc tế", "Do sự phân bố lực lượng lao động", "Do lịch sử văn hóa", "Cả 3 phương án trên"], "ans": 1, "exp": "Ngành dệt may thâm dụng lao động, phát triển tại Việt Nam nhờ lợi thế lực lượng lao động dồi dào, chi phí cạnh tranh."}, {"id": 72, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Nguyên nhân nào KHÔNG làm phát sinh biến động nhu cầu vận chuyển theo KHÔNG GIAN?", "options": ["Sự phân công chuyên môn hóa theo khu vực", "Sự thay đổi có tính chất chu kỳ của điều kiện tự nhiên", "Sự phân bố không đồng đều về mặt địa lý đối với tài nguyên thiên nhiên", "Sự phân bố không đều của các trung tâm văn hóa, khoa học - kỹ thuật và du lịch"], "ans": 1, "exp": "Sự thay đổi có tính chất chu kỳ của điều kiện tự nhiên (mùa vụ, thời tiết) gây biến động theo THỜI GIAN, không phải theo không gian."}, {"id": 73, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Đâu KHÔNG PHẢI là nguyên nhân của biến động nhu cầu vận chuyển theo THỜI GIAN?", "options": ["Có những thay đổi bất thường của chính trị thế giới và khu vực", "Có nhiều ngành sản xuất diễn ra theo mùa vụ và có tính chu kỳ", "Có nhiều hoạt động xã hội thường diễn ra theo mùa vụ và có tính chu kỳ", "Tất cả các đáp án trên"], "ans": 0, "exp": "Theo bộ đáp án VMU: biến động theo thời gian mang tính quy luật chu kỳ do mùa vụ sản xuất và hoạt động xã hội; thay đổi bất thường chính trị là cú sốc ngẫu nhiên."}, {"id": 74, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Đâu KHÔNG PHẢI là nhân tố ảnh hưởng đến MỨC CẦU trong vận tải hàng hóa bằng đường biển?", "options": ["Những thay đổi của cấu trúc thị trường mậu dịch", "Quy mô đội tàu vận tải biển", "Thời vụ vận chuyển", "Khoảng cách vận chuyển bình quân của hàng hóa"], "ans": 1, "exp": "Quy mô đội tàu là nhân tố thuộc phía CUNG vận tải biển, không phải phía CẦU."}, {"id": 75, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Cầu vận tải biển KHÔNG bị tác động trong trường hợp nào?", "options": ["EU áp đặt lệnh cấm vận đối với dầu mỏ của Nga", "Mùa vụ ngũ cốc tại thị trường Bắc Mỹ", "Trung Quốc giảm thuế nhập khẩu than đá", "Các công ty vận tải biển đóng thêm tàu mới"], "ans": 3, "exp": "Đóng thêm tàu mới tác động trực tiếp làm tăng CUNG vận tải biển, không tác động tới cầu vận chuyển hàng hóa."}, {"id": 76, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Cấu trúc thị trường mậu dịch có thể có những thay đổi KHÔNG do nguyên nhân nào sau đây?", "options": ["Những thay đổi trong các chính sách vận tải của chủ tàu", "Những thay đổi về nguồn cung cấp hàng hóa", "Những thay đổi do tái bố trí các nhà máy dẫn đến làm thay đổi phương thức thương mại", "Những thay đổi về cầu của loại hàng cụ thể (hoặc sản phẩm được sản xuất)"], "ans": 0, "exp": "Cấu trúc thị trường mậu dịch do cung-cầu hàng hóa và vị trí nhà máy sản xuất quyết định, không do chính sách vận tải của chủ tàu."}, {"id": 77, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Trường hợp nào sau đây KHÔNG PHẢI thay đổi cấu trúc thị trường mậu dịch?", "options": ["Thay đổi tuyến đường vận chuyển", "Thay đổi người cung cấp hàng hóa", "Thay đổi loại hàng hóa vận chuyển", "Thay đổi tốc độ tàu"], "ans": 3, "exp": "Thay đổi tốc độ tàu là quyết định kỹ thuật khai thác làm thay đổi phía CUNG tàu, không phải cấu trúc thị trường mậu dịch."}, {"id": 78, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Sự kiện đóng cửa kênh đào Suez (1968–1975) làm tăng khoảng cách từ Vịnh Ả Rập đến Châu Âu từ 6.000 HL lên 11.000 HL đã khiến:", "options": ["Cầu về tàu vận chuyển tăng", "Giá cước vận chuyển tăng", "Nhu cầu vận chuyển (tấn-hải lý) trên tuyến Vịnh Ả Rập – Châu Âu tăng", "Tất cả các đáp án trên đều đúng"], "ans": 3, "exp": "Khoảng cách tăng gần gấp đôi làm nhu cầu tấn-hải lý (QL) tăng mạnh -> cần nhiều tàu hơn (cầu về tàu tăng) -> đẩy giá cước tăng vọt."}, {"id": 79, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Tính thời vụ của một số ngành thương mại là ảnh hưởng gì đối với nhu cầu vận chuyển đường biển?", "options": ["Ảnh hưởng ngắn hạn", "Cả A và D", "Không có đáp án đúng", "Ảnh hưởng dài hạn"], "ans": 0, "exp": "Tính thời vụ lặp lại trong năm (vài tháng) là biến động/ảnh hưởng ngắn hạn đối với cầu vận tải biển."}, {"id": 80, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Sự ảnh hưởng của khủng hoảng kinh tế khiến giá cước vận chuyển đường biển giảm mạnh là ảnh hưởng gì?", "options": ["Không có đáp án đúng", "Ảnh hưởng trung hạn", "Ảnh hưởng dài hạn", "Ảnh hưởng ngắn hạn"], "ans": 1, "exp": "Theo phân loại chu kỳ trong giáo trình KTVC: Mùa vụ = ngắn hạn; Khủng hoảng / chu kỳ kinh tế (3–7 năm) = trung hạn; Tăng trưởng kinh tế & chuyển dịch công nghiệp = dài hạn."}, {"id": 81, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Nhu cầu tàu được xác định trên cơ sở của:", "options": ["Nhu cầu vận chuyển và Quy mô đội tàu", "Nhu cầu vận chuyển và Hệ số chất xếp riêng của hàng hóa", "Quy mô đội tàu và Hệ số chất xếp riêng của hàng hóa", "Nhu cầu vận chuyển và Hệ số chất xếp riêng của tàu"], "ans": 1, "exp": "Nhu cầu tàu phụ thuộc vào khối lượng/khoảng cách cần vận chuyển và hệ số chất xếp riêng (Stowage Factor) của hàng hóa (hàng nhẹ chiếm nhiều thể tích hầm hơn)."}, {"id": 82, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Nếu hàng hóa có hệ số chất xếp riêng lớn (hàng nhẹ) thì:", "options": ["Đòi hỏi số tấn tàu không cần phải tăng lên nhiều hơn so với hàng nặng", "Đòi hỏi số tấn tàu phải tăng lên nhiều hơn so với vận chuyển các loại hàng nặng", "Đòi hỏi số tấn tàu phải bằng với vận chuyển các loại hàng nặng", "Tất cả các đáp án đều sai"], "ans": 1, "exp": "Hàng nhẹ có hệ số chất xếp riêng (m³/tấn) lớn -> đầy thể tích hầm trước khi đủ trọng tải DWT -> cần tổng số tấn tàu lớn hơn để chở cùng một khối lượng tấn hàng."}, {"id": 83, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Mức cung trong vận chuyển đường biển là khả năng có thể thực hiện công tác vận tải của đội tàu biển tính theo:", "options": ["Tổng số lượng của đội tàu biển tại 1 thời điểm nhất định trên 1 thị trường nhất định", "Tổng số GT của đội tàu biển tại 1 thời điểm nhất định trên 1 thị trường nhất định", "Tổng số DWT của đội tàu biển tại 1 thời điểm nhất định trên 1 thị trường nhất định", "Tổng số DWT × L của đội tàu biển trên 1 khu vực địa lý hay 1 thị trường nhất định"], "ans": 3, "exp": "Lưu ý phân biệt: Quy mô đội tàu (Cung về tàu) thường đo bằng tổng DWT; nhưng 'Mức cung - khả năng thực hiện công tác vận tải' chuẩn đo bằng tổng DWT × L (tấn trọng tải - hải lý). (Nếu đề chỉ hỏi ngắn 'Cung trong VTB là' và khóa đáp án ghi tổng DWT, xem kỹ chữ 'khả năng thực hiện công tác vận tải' -> chọn DWT*L)."}, {"id": 84, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Các chỉ tiêu nào KHÔNG dùng để đánh giá mức cung trong vận tải biển?", "options": ["Tổng DWT", "Tổng số lượng tàu", "Năng suất đội tàu", "Cự ly vận chuyển bình quân"], "ans": 3, "exp": "Cự ly vận chuyển bình quân là nhân tố đo lường phía CẦU vận tải biển (tấn-hải lý), không phải chỉ tiêu đánh giá cung đội tàu."}, {"id": 85, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Yếu tố nào KHÔNG ảnh hưởng đến CUNG vận tải biển?", "options": ["Giá cước vận tải", "Năng suất hoạt động của đội tàu", "Thị trường tàu mới", "Kinh tế thế giới (hoặc Chu kỳ thương mại)"], "ans": 3, "exp": "Kinh tế thế giới / Chu kỳ thương mại là nhân tố quyết định phía CẦU vận tải biển, không trực tiếp là nhân tố thuộc phía cung."}, {"id": 86, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Cung vận tải biển TĂNG lên trong trường hợp nào sau đây?", "options": ["Điều chỉnh tăng tốc độ tàu", "Kéo dài thời gian giải phóng tàu tại cảng", "Tăng thời gian hoạt động không thương mại của tàu", "Tất cả các đáp án"], "ans": 0, "exp": "Tăng tốc độ tàu giúp tàu quay vòng nhanh hơn, tăng năng suất đội tàu -> làm tăng mức cung vận tải thực tế."}, {"id": 87, "topic": "Hàng hóa & Cung - Cầu VTB", "q": "Yếu tố KHÔNG được khách hàng xem xét khi lựa chọn người vận tải là:", "options": ["Giá cước vận chuyển", "Sự tin cậy", "Tốc độ", "Hiệu quả của người vận tải"], "ans": 3, "exp": "Khách hàng (chủ hàng) quan tâm 4 yếu tố dịch vụ: Giá cước, Tốc độ, Độ tin cậy và An toàn. Hiệu quả kinh doanh nội bộ của chủ tàu không phải tiêu chí chủ hàng chọn."}, {"id": 88, "topic": "Giá cước & Điều kiện làm hàng", "q": "Phát biểu nào sau đây về giá cước vận chuyển là ĐÚNG?", "options": ["Giá cả đối tượng vận chuyển", "Giá thành vận chuyển", "Giá cả dịch vụ vận chuyển", "Giá trị của vận tải"], "ans": 2, "exp": "Giá cước là giá cả của dịch vụ vận chuyển trên thị trường (biểu hiện bằng tiền của giá trị dịch vụ vận tải)."}, {"id": 89, "topic": "Giá cước & Điều kiện làm hàng", "q": "Trong hình thức vận chuyển container đường biển, đơn vị tiêu chuẩn tính cước thường dùng là:", "options": ["Chiếc", "Tấn", "TEU", "Mét khối"], "ans": 2, "exp": "TEU (Twenty-foot Equivalent Unit — container tiêu chuẩn 20 feet) là đơn vị chuẩn phổ biến nhất trong vận tải container."}, {"id": 90, "topic": "Giá cước & Điều kiện làm hàng", "q": "Theo phương thức khai thác tàu, thị trường nào KHÔNG PHẢI là thị trường cước thuê tàu trên thế giới hiện nay?", "options": ["Thị trường cước tàu chuyến", "Thị trường cước tàu định tuyến", "Thị trường thuê tàu định hạn và thị trường thuê tàu trần", "Thị trường cước tương lai"], "ans": 3, "exp": "Theo phương thức khai thác gồm 4 nhóm hợp đồng thực: Tàu chuyến, Định tuyến, Định hạn và Tàu trần. Thị trường cước tương lai (FFA) là thị trường tài chính phái sinh."}, {"id": 91, "topic": "Giá cước & Điều kiện làm hàng", "q": "Cước vận tải tàu chuyến là khoản tiền mà các chủ tàu thu được từ việc:", "options": ["Cung cấp dịch vụ vận tải không thường xuyên", "Cung cấp dịch vụ vận tải thường xuyên", "Cho thuê tàu định hạn", "Tất cả các đáp án trên"], "ans": 0, "exp": "Tàu chuyến là hình thức cung cấp dịch vụ vận tải không thường xuyên theo từng chuyến hàng cụ thể."}, {"id": 92, "topic": "Giá cước & Điều kiện làm hàng", "q": "Cước tàu chuyến được áp dụng trên thị trường tự do với mức cước do:", "options": ["Người thuê vận chuyển tự xây dựng theo điều kiện cụ thể của từng loại hàng", "Không phụ thuộc quan hệ cung cầu về vận tải", "Người vận chuyển tự xây dựng theo điều kiện cụ thể trên từng tuyến", "Người vận chuyển và người thuê vận chuyển thỏa thuận theo từng thời điểm"], "ans": 3, "exp": "Cước tàu chuyến hoàn toàn linh hoạt, do chủ tàu và người thuê tàu đàm phán thỏa thuận dựa trên cung - cầu tại thời điểm thuê."}, {"id": 93, "topic": "Giá cước & Điều kiện làm hàng", "q": "Giới hạn TRÊN của giá cước vận chuyển là:", "options": ["Khả năng thanh toán của chủ hàng trong từng giai đoạn nhất định", "Tổng số tiền doanh thu lớn nhất mà chủ tàu thu được từ dịch vụ vận chuyển", "Mọi mức giá dịch vụ theo yêu cầu của người vận tải", "Khả năng thanh toán các khoản chi phí của chủ tàu trong từng giai đoạn nhất định"], "ans": 0, "exp": "Chủ hàng chỉ chấp nhận trả cước tối đa đến giới hạn khả năng thanh toán (mức vẫn còn lời khi bán hàng) trong từng giai đoạn."}, {"id": 94, "topic": "Giá cước & Điều kiện làm hàng", "q": "Các chủ hàng chấp nhận mức cước ở GIỚI HẠN TRÊN trong trường hợp:", "options": ["Khan hiếm tàu và mong muốn giành được thị trường độc quyền bán", "Dư cung về tàu và mong muốn giành được thị trường độc quyền bán", "Khan hiếm tàu và khan hiếm hàng", "Không có đáp án đúng"], "ans": 0, "exp": "Khi thị trường khan hiếm tàu (cầu vượt cung) và chủ hàng cần đưa hàng nhanh để chiếm lĩnh/độc quyền thị trường tiêu thụ, họ chấp nhận cước kịch trần."}, {"id": 95, "topic": "Giá cước & Điều kiện làm hàng", "q": "Giới hạn DƯỚI của giá cước là:", "options": ["Điểm ngừng hoạt động kinh doanh của tàu", "Chi phí khai thác người vận chuyển", "Điểm hòa vốn của người vận chuyển", "Chi phí cố định mà người vận chuyển bỏ ra"], "ans": 0, "exp": "Khi cước xuống dưới chi phí biến đổi hành trình (điểm ngừng hoạt động - Lay-up point), chạy tàu càng lỗ hơn đậu tàu nên chủ tàu sẽ dừng khai thác."}, {"id": 96, "topic": "Giá cước & Điều kiện làm hàng", "q": "Mức cước trong vận tải biển được coi là HỢP LÝ khi:", "options": ["Tổng lượng cung lớn hơn nhiều so với tổng lượng cầu", "Tổng lượng cung nhỏ hơn nhiều so với tổng lượng cầu", "Tổng lượng cung cân bằng với tổng lượng cầu", "Tất cả các đáp án đều sai"], "ans": 2, "exp": "Giá cước cân bằng hợp lý hình thành khi cung và cầu thị trường vận tải cân bằng nhau."}, {"id": 97, "topic": "Giá cước & Điều kiện làm hàng", "q": "Trong thị trường tàu chuyến, giá cước có thể NHỎ HƠN giá thành ở thời kỳ nào của thị trường?", "options": ["Thời kỳ hưng thịnh", "Thời kỳ suy thoái", "Thời kỳ phục hồi", "Cả A và C"], "ans": 1, "exp": "Trong thời kỳ suy thoái (dư cung tàu trầm trọng), cước có thể tụt xuống dưới giá thành (nhưng vẫn trên điểm ngừng hoạt động để bù đắp một phần chi phí cố định)."}, {"id": 98, "topic": "Giá cước & Điều kiện làm hàng", "q": "Trong thị trường tàu chuyến, giá cước có thể LỚN HƠN giá thành ở thời kỳ nào của thị trường?", "options": ["Thời kỳ hưng thịnh", "Thời kỳ suy thoái", "Thời kỳ đáy", "Cả B và C"], "ans": 0, "exp": "Thời kỳ hưng thịnh (bùng nổ cầu vận tải, khan tàu) giá cước vượt xa giá thành mang lại siêu lợi nhuận cho chủ tàu."}, {"id": 99, "topic": "Giá cước & Điều kiện làm hàng", "q": "Nhân tố nào KHÔNG ảnh hưởng trực tiếp đến giá cước trong vận tải đường biển (theo bộ câu hỏi KTVC)?", "options": ["Năng lực của công nghiệp đóng tàu", "Cung về tàu và cầu về hàng hóa", "Điều kiện tuyến vận chuyển", "Giá thành vận chuyển của chủ tàu"], "ans": 0, "exp": "Theo đáp án chuẩn bộ đề VMU: giá cước phụ thuộc trực tiếp vào Cung-Cầu hiện tại, Điều kiện tuyến và Giá thành vận chuyển; năng lực đóng tàu chỉ tác động gián tiếp dài hạn lên cung tàu mới."}, {"id": 100, "topic": "Giá cước & Điều kiện làm hàng", "q": "Đâu KHÔNG PHẢI là một trong các nguyên tắc định giá cước cho tàu định tuyến?", "options": ["Giá cước phải thu đủ để bù đắp các chi phí", "Giá cước phải đảm bảo yếu tố cạnh tranh giữa các hãng trên tuyến khi hoạt động độc lập", "Giá cước phải phù hợp tình hình cung-cầu của thị trường vận tải trong từng thời đoạn nhất định", "Giá cước phải phù hợp với giá cả vận tải trong từng thời đoạn nhất định"], "ans": 3, "exp": "Nguyên tắc định cước định tuyến là bù đắp chi phí, đảm bảo cạnh tranh và phù hợp cung-cầu (không phải lặp nghĩa 'giá cước phù hợp giá cả vận tải')."}, {"id": 101, "topic": "Giá cước & Điều kiện làm hàng", "q": "Theo điều kiện Liner Terms (điều kiện tàu chợ), người vận chuyển sẽ:", "options": ["Phải chịu trách nhiệm trả các chi phí đối với việc bốc hàng, sắp xếp và dỡ hàng ra khỏi tàu", "Phải chịu trách nhiệm trả chi phí bốc hàng lên tàu, miễn chi phí dỡ hàng ra khỏi tàu", "Không phải chịu trách nhiệm trả chi phí bốc hàng nhưng phải chịu chi phí dỡ hàng ra khỏi tàu", "Được miễn trách nhiệm về chi phí bốc hàng lên tàu, sắp xếp trong hầm tàu, dỡ hàng ra khỏi tàu"], "ans": 0, "exp": "Liner Terms = tiền cước ĐÃ BAO GỒM toàn bộ chi phí làm hàng tại cả hai đầu cảng (bốc, sắp xếp/san cào, dỡ hàng)."}, {"id": 102, "topic": "Giá cước & Điều kiện làm hàng", "q": "Theo điều kiện FIOS Terms (Free In and Out, Stowed), trong kết cấu tiền cước mà người vận chuyển thu về:", "options": ["Không bao gồm các chi phí liên quan đến việc làm hàng tại các cảng", "Bao gồm các chi phí liên quan đến việc làm hàng tại các cảng", "Bao gồm chi phí bốc và sắp xếp hàng trong hầm tàu", "Không bao gồm bốc hàng lên tàu nhưng có chi phí dỡ hàng"], "ans": 0, "exp": "FIOS = Free In, Out and Stowed: chủ tàu được MIỄN toàn bộ chi phí bốc hàng, sắp xếp trong hầm và dỡ hàng -> tiền cước không bao gồm chi phí làm hàng."}, {"id": 103, "topic": "Giá cước & Điều kiện làm hàng", "q": "Cước vận chuyển tàu chuyến theo điều kiện F.I (Free In) thì trách nhiệm về chi phí làm hàng là:", "options": ["Người vận chuyển không phải chịu chi phí bốc/xếp hàng lên tàu", "Người thuê vận chuyển không phải chịu chi phí xếp hàng lên tàu", "Người vận chuyển không phải chịu chi phí dỡ hàng ra khỏi tàu", "Cả A và C"], "ans": 0, "exp": "Free In (Miễn xếp): chủ tàu KHÔNG chịu chi phí xếp hàng lên tàu tại cảng đi, nhưng VẪN PHẢI chịu chi phí dỡ hàng tại cảng đến (cực kỳ quan trọng khi làm bài tập tự luận!)."}, {"id": 104, "topic": "Chi phí, Giá thành & Năng suất", "q": "Chi phí vận chuyển đường biển mà doanh nghiệp vận tải bỏ ra trong một điều kiện và thời kỳ nhất định là:", "options": ["Hao phí về lao động sống", "Toàn bộ hao phí về lao động sống và lao động vật hóa", "Hao phí về lao động vật hóa", "Toàn bộ chi phí cố định"], "ans": 1, "exp": "Chi phí sản xuất vận tải biểu hiện bằng tiền của toàn bộ hao phí lao động sống (lương thuyền viên, quản lý) và lao động vật hóa (khấu hao tàu, nhiên liệu, vật tư)."}, {"id": 105, "topic": "Chi phí, Giá thành & Năng suất", "q": "Khoản mục chi phí nào KHÔNG thuộc nhóm Chi phí BIẾN ĐỔI của tàu?", "options": ["Chi phí khấu hao tàu", "Chi phí cảng biển", "Chi phí nhiên liệu", "Chi phí hoa hồng, đại lý"], "ans": 0, "exp": "Chi phí khấu hao tàu thuộc nhóm Chi phí CỐ ĐỊNH (không thay đổi theo chuyến đi hay sản lượng)."}, {"id": 106, "topic": "Chi phí, Giá thành & Năng suất", "q": "Khoản mục chi phí nào KHÔNG thuộc nhóm Chi phí CỐ ĐỊNH của tàu?", "options": ["Chi phí khấu hao tàu", "Chi phí thuyền viên", "Chi phí quản lý văn phòng", "Chi phí nhiên liệu"], "ans": 3, "exp": "Chi phí nhiên liệu thay đổi trực tiếp theo hành trình tàu chạy/đỗ nên thuộc nhóm Chi phí BIẾN ĐỔI (Chi phí hành trình)."}, {"id": 107, "topic": "Chi phí, Giá thành & Năng suất", "q": "Khoản mục chi phí nào KHÔNG phụ thuộc sự biến đổi của sản lượng vận chuyển của tàu?", "options": ["Chi phí xếp dỡ", "Chi phí nhiên liệu", "Chi phí bảo hiểm", "Chi phí hoa hồng, đại lý"], "ans": 2, "exp": "Chi phí bảo hiểm tàu tính cố định theo năm, không phụ thuộc sản lượng hàng hóa vận chuyển."}, {"id": 108, "topic": "Chi phí, Giá thành & Năng suất", "q": "Khoản mục Chi phí thuyền viên thuộc nhóm chi phí nào?", "options": ["Chi phí hành trình của tàu", "Chi phí làm hàng của tàu", "Chi phí hoạt động của tàu (OPEX)", "Chi phí vốn và các khoản phải trả của tàu"], "ans": 2, "exp": "Chi phí hoạt động (OPEX) gồm 5 khoản: Thuyền viên, Vật liệu phụ tùng, Sửa chữa bảo dưỡng, Bảo hiểm tàu, Quản lý."}, {"id": 109, "topic": "Chi phí, Giá thành & Năng suất", "q": "Khoản mục chi phí nào KHÔNG thuộc nhóm chi phí hoạt động (OPEX) của tàu?", "options": ["Chi phí quản lý", "Chi phí đại lý", "Chi phí bảo hiểm tàu", "Chi phí sửa chữa, bảo dưỡng"], "ans": 1, "exp": "Chi phí đại lý (cùng với nhiên liệu, cảng phí, phí qua kênh) thuộc nhóm Chi phí hành trình (Voyage Costs), không phải OPEX."}, {"id": 110, "topic": "Chi phí, Giá thành & Năng suất", "q": "Nội dung chi phí nào KHÔNG thuộc nhóm chi phí hành trình (Voyage Costs) của tàu?", "options": ["Tiền trả hoa tiêu, lai dắt", "Tiền trả cho cầu bến khi tàu đỗ tại cảng", "Tiền trả phí bảo hiểm thân tàu, bảo hiểm trách nhiệm dân sự của chủ tàu", "Tiền trả cho việc bốc hàng lên tàu"], "ans": 2, "exp": "Bảo hiểm thân tàu và TNDS (P&I) là chi phí cố định hàng năm thuộc nhóm Chi phí hoạt động (OPEX), hoàn toàn không thuộc chi phí hành trình."}, {"id": 111, "topic": "Chi phí, Giá thành & Năng suất", "q": "Chi phí nào sau đây là chi phí BIẾN ĐỔI đặc trưng trong khai thác TÀU ĐỊNH TUYẾN (Liner)?", "options": ["Đại lý phí", "Chi phí làm hàng", "Cảng phí", "Chi phí chuyến đi"], "ans": 1, "exp": "Với tàu định tuyến, lịch trình & cảng ghé đã cố định nên nhiên liệu, cảng phí gần như cố định theo tuyến; chỉ Chi phí làm hàng biến đổi trực tiếp theo lượng container/hàng thực tế xếp dỡ."}, {"id": 112, "topic": "Chi phí, Giá thành & Năng suất", "q": "Chi phí bến cảng KHÔNG phụ thuộc vào yếu tố nào?", "options": ["Loại tàu và cỡ tàu", "Thời gian tàu đỗ tại cảng", "Giá trị tàu", "Giá dịch vụ tàu tại cảng, số lần vào cảng"], "ans": 2, "exp": "Cảng phí tính theo cỡ tàu (GT/DWT), thời gian neo đậu, số lần ra vào và biểu giá cảng — KHÔNG phụ thuộc vào giá mua/giá trị tài chính của con tàu."}, {"id": 113, "topic": "Chi phí, Giá thành & Năng suất", "q": "Chi phí nhiên liệu cho tàu KHÔNG phụ thuộc vào yếu tố nào sau đây?", "options": ["Giá cả nhiên liệu", "Thời gian tàu chạy", "Mức độ chất tải trên tàu", "Giá trị của tàu (hoặc Cơ cấu bộ máy quản lý công ty)"], "ans": 3, "exp": "Chi phí nhiên liệu phụ thuộc giá dầu FO/DO, thời gian tàu chạy/đỗ, tốc độ, mức tiêu hao máy chính/phụ và mức chất tải — KHÔNG phụ thuộc giá trị tàu hay cơ cấu quản lý công ty."}, {"id": 114, "topic": "Chi phí, Giá thành & Năng suất", "q": "Giá thành đơn vị (chi phí đơn vị) vận chuyển là biểu hiện bằng tiền của toàn bộ các chi phí chi ra liên quan tới việc:", "options": ["Duy trì hoạt động của tàu trên biển", "Hoàn thành một đơn vị sản phẩm vận tải trong một điều kiện nhất định", "Vận chuyển toàn bộ khối lượng hàng hóa trong một điều kiện nhất định", "Duy trì hoạt động của tàu tại cảng"], "ans": 1, "exp": "Giá thành đơn vị UC(T) = Tổng chi phí / Q (chi phí cho 1 tấn hàng) hoặc UC(TL) = Tổng chi phí / QL (chi phí cho 1 tấn-hải lý)."}, {"id": 115, "topic": "Chi phí, Giá thành & Năng suất", "q": "Các nhân tố nào KHÔNG ảnh hưởng giá thành vận chuyển?", "options": ["Trình độ quản lý của chủ tàu", "Tất cả các đáp án trên đều sai", "Trình độ xếp hàng", "Trình độ thuyền viên"], "ans": 1, "exp": "Cả trình độ quản lý của chủ tàu, trình độ xếp hàng (giảm thời gian đỗ, tăng hệ số tận dụng trọng tải) và trình độ thuyền viên (tiết kiệm nhiên liệu, an toàn) ĐỀU ảnh hưởng tới giá thành -> B đúng!"}, {"id": 116, "topic": "Chi phí, Giá thành & Năng suất", "q": "Nhân tố CHỦ QUAN nào ảnh hưởng giá thành vận chuyển?", "options": ["Tất cả các đáp án trên đều sai", "Trình độ quản lý của chủ tàu", "Trình độ công nghệ của các nhà máy đóng tàu", "Trình độ phát triển kinh tế thế giới"], "ans": 1, "exp": "Trình độ quản lý của chủ tàu là nhân tố chủ quan từ bên trong doanh nghiệp vận tải; công nghệ đóng tàu và kinh tế thế giới là nhân tố khách quan bên ngoài."}, {"id": 117, "topic": "Chi phí, Giá thành & Năng suất", "q": "Năng suất phương tiện ngày khai thác tính theo trọng tải thực chở của tàu đo bằng khối lượng luân chuyển P_TL(Dt) cho biết:", "options": ["Một tấn tàu trong một ngày đêm khai thác vận chuyển được bao nhiêu tấn hải lý", "Một tấn trọng tải thực chở của tàu trong một ngày đêm khai thác thực hiện vận chuyển được một lượng hàng hóa là bao nhiêu tấn hải lý", "Một con tàu trong một ngày đêm khai thác vận chuyển được bao nhiêu tấn hải lý", "Một tấn trọng tải thực chở của tàu trong một ngày đêm khai thác vận chuyển được bao nhiêu hải lý"], "ans": 1, "exp": "P_TL(Dt) = QL / (Dt × t_ch), đơn vị là T.HL / (T.ngày) -> cho biết 1 tấn trọng tải thực chở trong 1 ngày khai thác tạo ra bao nhiêu tấn-hải lý."}, {"id": 118, "topic": "Chi phí, Giá thành & Năng suất", "q": "Hệ số lợi dụng trọng tải thực chở TRƯỚC LÚC TÀU KHỞI HÀNH (α_kh) là:", "options": ["Tỷ số giữa khối lượng hàng thực tế được xếp trên tàu so với khả năng chở hàng của tàu tại một cảng nào đó trước khi tàu chạy", "Tỷ số giữa tổng khối lượng hàng hóa luân chuyển so với khả năng chở hàng của tàu tại một cảng trước khi tàu chạy", "Tỷ số giữa tổng khối lượng hàng hóa luân chuyển so với tổng số tấn trọng tải hải lý của tàu trong toàn bộ chuyến đi", "Tỷ số giữa khối lượng hàng thực tế được xếp trên tàu so với tổng số tấn trọng tải hải lý trong toàn bộ chuyến đi"], "ans": 0, "exp": "Hệ số lợi dụng trọng tải tại từng đoạn (khởi hành): α_i = Q_i / Dt. Còn phương án C là định nghĩa của hệ số lợi dụng trọng tải bình quân toàn chuyến đi (α_ch = QL / (Dt × L_ch))."}, {"id": 119, "topic": "Chi phí, Giá thành & Năng suất", "q": "Khả năng vận chuyển hàng hóa trong từng chuyến đi của tàu tính theo tấn KHÔNG phụ thuộc vào yếu tố nào?", "options": ["Trọng tải toàn bộ của tàu", "Thời gian chuyến đi của tàu", "Năng suất của một tấn trọng tải toàn bộ của tàu trong một ngày khai thác", "Khối lượng hàng hóa mà chủ hàng có thể cung cấp trong một chuyến đi đó"], "ans": 3, "exp": "Theo công thức khả năng vận chuyển kỹ thuật của tàu: Q_kn = D × t_ch × P_T(D) -> chỉ phụ thuộc trọng tải tàu, thời gian chuyến đi và năng suất; KHÔNG phụ thuộc lượng hàng chủ hàng có cung cấp hay không."}, {"id": 120, "topic": "Chi phí, Giá thành & Năng suất", "q": "Lợi nhuận của hoạt động kinh doanh vận tải biển là:", "options": ["Phần chênh lệch giữa các khoản thu và các khoản chi liên quan đến việc thực hiện dịch vụ vận chuyển hàng hóa hoặc hành khách", "Phần chênh lệch giữa các khoản thu và các khoản chi phí cố định của tàu", "Phần chênh lệch giữa các khoản thu và các khoản chi phí biến đổi của tàu", "Phần chênh lệch giữa các khoản thu và các khoản chi liên quan đến việc cho thuê tàu"], "ans": 0, "exp": "Lợi nhuận = Tổng doanh thu vận tải – Tổng chi phí vận tải (bao gồm cả chi phí cố định và chi phí biến đổi)."}], "calcStem": "\n<div class=\"stem-box\">\n  <div class=\"stem-title\">📋 ĐỀ BÀI CHUNG (8 CÂU TRẮC NGHIỆM BÀI TẬP)</div>\n  <p>Tàu có <b>Dt = 13.000T</b> thực hiện chuyến đi <b>A → B → C → D</b>.</p>\n  <ul>\n    <li><b>Khối lượng hàng giữa các cảng:</b> AB = 4.000T, AD = 6.000T, BD = 4.000T, CD = 2.000T.</li>\n    <li><b>Khoảng cách:</b> AB = 1.000 HL, BC = 2.000 HL, CD = 1.200 HL.</li>\n    <li><b>Mức xếp dỡ:</b> M<sub>xdA</sub> = 2.500 T/ngày, M<sub>xdB</sub> = 2.000 T/ngày, M<sub>xdC</sub> = 2.000 T/ngày, M<sub>xdD</sub> = 3.000 T/ngày.</li>\n    <li><b>Thông số khai thác:</b> T<sub>kt</sub> = 320 ngày/năm; T<sub>f</sub> = 1 ngày/cảng (4 cảng); V<sub>kt</sub> = 350 HL/ngày; Giá cước f = <b>18 USD/T</b>.</li>\n    <li><b>Chi phí năm:</b> (1) Thuyền viên 900tr; (2) Khấu hao 1.000tr; (3) Sửa chữa 600tr; (4) Bảo hiểm 800tr; (5) Vật liệu phụ tùng 150tr; (6) Quản lý phân bổ chuyến: 100tr/chuyến.</li>\n    <li><b>Chi phí chuyến:</b> (7) Cảng phí 18.000 USD; (8) Phí qua kênh 2.000 USD.</li>\n    <li><b>Nhiên liệu:</b> Chạy 12T FO + 1T DO/ngày; Đỗ 1,5T DO/ngày. Giá FO = 500 USD/T, DO = 800 USD/T. Tỷ giá = <b>22.000 VNĐ/USD</b>.</li>\n  </ul>\n  <div class=\"trap-note\">⚠️ <b>LƯU Ý BẪY ĐỀ THI VMU:</b> Trong bộ 8 câu này, đáp án gốc của ngân hàng đề đã <b>KHÔNG cộng 100 triệu chi phí quản lý</b> (chỉ lấy 3.450tr/320 × 29 = 312.656.250đ + CPBĐ 2.684.000.000đ = <b>2.996.656.250đ</b>). Nếu làm <b>tự luận</b> nhớ cộng đủ 100tr quản lý thành 3.096.656.250đ nhé!</div>\n</div>\n", "calcMcqs": [{"id": 1, "topic": "Trắc nghiệm Bài tập", "q": "Câu 1: Nhận định nào dưới đây là SAI?", "options": ["Lượng hàng hóa xếp dỡ tại cảng D là 12.000 T", "Lượng hàng vận chuyển trong chuyến đi là 16.000 T", "Tổng khối lượng vận chuyển trên quãng đường CD là 12.000 T", "Không có đáp án đúng"], "ans": 3, "exp": "Kiểm tra: Q_ch = 4.000 + 6.000 + 4.000 + 2.000 = 16.000T (B đúng). Trên chặng CD tàu chở AD(6k)+BD(4k)+CD(2k) = 12.000T (C đúng). Tại cảng D dỡ hết 12.000T (A đúng). Cả A, B, C đều đúng nên không có nhận định sai → Chọn D!"}, {"id": 2, "topic": "Trắc nghiệm Bài tập", "q": "Câu 2: Nhận định nào dưới đây là ĐÚNG?", "options": ["Thời gian tàu đỗ xếp dỡ trong chuyến đi là 12 ngày", "Thời gian tàu đỗ trong chuyến đi là 13 ngày", "Thời gian chuyến đi là 29 ngày", "Thời gian tàu chạy là 25 ngày"], "ans": 2, "exp": "t_xd = 10.000/2.500 (A) + 8.000/2.000 (B) + 2.000/2.000 (C) + 12.000/3.000 (D) = 4 + 4 + 1 + 4 = 13 ngày. t_f = 4 × 1 = 4 ngày → t_đ = 13 + 4 = 17 ngày. t_c = (1.000 + 2.000 + 1.200)/350 = 4.200/350 = 12 ngày. Vậy t_ch = 12 + 17 = 29 ngày → C đúng!"}, {"id": 3, "topic": "Trắc nghiệm Bài tập", "q": "Câu 3: Nhận định nào dưới đây là ĐÚNG?", "options": ["Khối lượng hàng vận chuyển trên quãng đường BC là 12.000 T", "Giá thành vận chuyển một tấn hàng trong chuyến đi là 187.291,02 VNĐ/T", "Thời gian tàu đỗ trong chuyến đi là 12 ngày", "Khối lượng hàng luân chuyển trong chuyến đi là 44.400.000 T.HL"], "ans": 3, "exp": "QL_ch = Q_AB×L_AB + Q_BC×L_BC + Q_CD×L_CD = 10.000×1.000 + 10.000×2.000 + 12.000×1.200 = 10tr + 20tr + 14,4tr = 44.400.000 T.HL (D đúng tuyệt đối!). Lưu ý: Q_BC = AD(6k)+BD(4k) = 10.000T (A sai), t_đ = 17 ngày (C sai); còn B = 2.996.656.250/16.000 là con số khi quên cộng 100tr chi phí quản lý."}, {"id": 4, "topic": "Trắc nghiệm Bài tập", "q": "Câu 4: Nhận định nào dưới đây là SAI?", "options": ["Tổng chi phí chuyến đi là 3.099.647.250 VNĐ", "Chi phí cố định chuyến đi là 314.647.250 VNĐ", "Chi phí biến đổi chuyến đi là 2.785.000.000 VNĐ", "Tất cả các đáp án trên"], "ans": 3, "exp": "Tính chuẩn: C_cđ/chuyến = (3.450tr/320)×29 = 312.656.250đ (nếu +100tr QL = 412.656.250đ). C_nl = [12×(12×500+1×800) + 17×(1,5×800)]×22.000 = 102.000×22.000 = 2.244tr. C_bđ = 2.244tr + (18.000+2.000)×22.000 = 2.684.000.000đ. Cả A, B, C đều sai số → Chọn D!"}, {"id": 5, "topic": "Trắc nghiệm Bài tập", "q": "Câu 5: Nhận định nào dưới đây là SAI?", "options": ["Giá thành vận chuyển một tấn hải lý trong chuyến đi là 67,49 VNĐ/T.HL", "Tổng chi phí chuyến đi là 2.996.656.250 VNĐ", "Giá thành vận chuyển một tấn hàng trong chuyến đi là 187.291,02 VNĐ/T", "Doanh thu chuyến đi là 3.339.343.750 VNĐ"], "ans": 3, "exp": "Doanh thu chuyến đi = Q_ch × f × tỷ giá = 16.000 × 18 × 22.000 = 6.336.000.000 VNĐ! Con số 3.339.343.750 VNĐ là LỢI NHUẬN (6.336.000.000 - 2.996.656.250), KHÔNG phải doanh thu → D chắc chắn SAI!"}, {"id": 6, "topic": "Trắc nghiệm Bài tập", "q": "Câu 6: Nhận định nào dưới đây là ĐÚNG?", "options": ["Lợi nhuận chuyến đi là 3.339.343.750 VNĐ", "Tổng lượng hàng xếp lên tàu tại cảng D là 12.000 T", "Tổng lượng hàng dỡ tại cảng A là 10.000 T", "Doanh thu chuyến đi là 3.339.342.750 VNĐ"], "ans": 0, "exp": "A đúng theo đáp án chuẩn đề VMU (LN = 6.336.000.000 – 2.996.656.250 = 3.339.343.750 VNĐ). B sai vì tại D là DỠ hàng chứ không phải xếp; C sai vì tại A là XẾP hàng chứ không phải dỡ; D sai vì nhầm với doanh thu."}, {"id": 7, "topic": "Trắc nghiệm Bài tập", "q": "Câu 7: Nhận định nào dưới đây là ĐÚNG?", "options": ["Không có đáp án đúng", "Tổng khối lượng hàng xếp dỡ tại cảng B là 8.000 T", "Lượng hàng vận chuyển trên quãng đường CD là 10.000 T", "Tổng khối lượng hàng xếp lên tàu tại cảng C là 4.000 T"], "ans": 1, "exp": "Tại cảng B: tàu DỠ lô AB = 4.000T và XẾP lô BD = 4.000T → Tổng khối lượng xếp dỡ tại B = 4.000 + 4.000 = 8.000T (B đúng!). CD chở 12.000T (C sai), C chỉ xếp 2.000T (D sai)."}, {"id": 8, "topic": "Trắc nghiệm Bài tập", "q": "Câu 8: Giá thành vận chuyển một tấn hải lý trong chuyến đi là:", "options": ["67,49 USD/T.HL", "67,49 VNĐ/T.HL", "68,49 VNĐ/T.HL", "68,49 USD/T.HL"], "ans": 1, "exp": "Theo đáp án đề: UC(TL) = 2.996.656.250 / 44.400.000 = 67,4922 ≈ 67,49 VNĐ/T.HL (Chú ý nhìn kỹ ĐƠN VỊ là VNĐ/T.HL, đừng chọn nhầm USD/T.HL!)."}], "essays": [{"id": "E1", "badge": "DẠNG 1 — CƠ BẢN (TÍNH NĂNG SUẤT & GIÁ THÀNH USD)", "title": "Bài 1 (Text): Tàu Dt = 10.000T chạy tuyến A – B – C – D (Cc, Cđ cho sẵn)", "statement": "Tàu có trọng tải thực chở Dt = 10.000T thực hiện chuyến đi A–B–C–D. Khối lượng hàng: AB = 4.000T, AD = 5.000T, BD = 2.000T, CD = 3.000T. Khoảng cách: AB = 2.000 HL, BC = 1.000 HL, CD = 1.200 HL. Mức xếp dỡ: MxdA = 3.000, MxdB = 2.000, MxdC = 3.000, MxdD = 2.500 (T/ngày). Tf = 1 ngày/cảng, Vkt = 300 HL/ngày. Cc = 3.000 USD/ngày, Cđ = 2.500 USD/ngày. Yêu cầu: (1) Hệ số vận hành & hệ số thời gian đỗ; (2) α, năng suất PT(Dt) và PTL(Dt); (3) Giá thành UCT (và UCTL).", "steps": [["Bước 1 — Lập bảng hàng hóa theo chặng & tại từng cảng", "• Tổng khối lượng vận chuyển: <b>Q<sub>ch</sub></b> = 4.000 + 5.000 + 2.000 + 3.000 = <b>14.000 T</b>.<br>• Hàng chở trên từng chặng:<br>  – Chặng AB: 4.000 (AB) + 5.000 (AD) = <b>9.000 T</b><br>  – Chặng BC: 5.000 (AD) + 2.000 (BD) = <b>7.000 T</b><br>  – Chặng CD: 5.000 (AD) + 2.000 (BD) + 3.000 (CD) = <b>10.000 T</b><br>• Khối lượng luân chuyển: <b>QL<sub>ch</sub></b> = 9.000×2.000 + 7.000×1.000 + 10.000×1.200 = 18.000.000 + 7.000.000 + 12.000.000 = <b>37.000.000 T.HL</b>.<br>• Khối lượng xếp dỡ tại từng cảng: A (xếp 9.000T); B (dỡ 4.000 + xếp 2.000 = 6.000T); C (xếp 3.000T); D (dỡ 10.000T). Tổng xếp + dỡ = 28.000T (= 2 × Q<sub>ch</sub> ✓)."], ["Bước 2 — Tính thời gian chạy (tc), thời gian đỗ (tđ), thời gian chuyến đi (tch)", "• Tổng quãng đường: L<sub>ch</sub> = 2.000 + 1.000 + 1.200 = <b>4.200 HL</b>.<br>• Thời gian chạy: <b>t<sub>c</sub></b> = L<sub>ch</sub> / V<sub>kt</sub> = 4.200 / 300 = <b>14 ngày</b>.<br>• Thời gian xếp dỡ: <b>t<sub>xd</sub></b> = 9.000/3.000 + 6.000/2.000 + 3.000/3.000 + 10.000/2.500 = 3 + 3 + 1 + 4 = <b>11 ngày</b>.<br>• Thời gian phụ (4 cảng): <b>t<sub>f</sub></b> = 4 × 1 = <b>4 ngày</b>.<br>• Thời gian tàu đỗ: <b>t<sub>đ</sub></b> = 11 + 4 = <b>15 ngày</b>.<br>• Thời gian chuyến đi: <b>t<sub>ch</sub></b> = t<sub>c</sub> + t<sub>đ</sub> = 14 + 15 = <b>29 ngày</b>."], ["Bước 3 — Hệ số vận hành (εc) & Hệ số thời gian tàu đỗ (εđ)", "• Hệ số vận hành: <b>ε<sub>c</sub></b> = t<sub>c</sub> / t<sub>ch</sub> = 14 / 29 ≈ <b>0,4828</b> (48,28%).<br>• Hệ số thời gian tàu đỗ: <b>ε<sub>đ</sub></b> = t<sub>đ</sub> / t<sub>ch</sub> = 15 / 29 ≈ <b>0,5172</b> (51,72%). (Kiểm tra: ε<sub>c</sub> + ε<sub>đ</sub> = 1 ✓)."], ["Bước 4 — Hệ số lợi dụng trọng tải bình quân (α) & Năng suất tàu", "• Hệ số lợi dụng trọng tải toàn chuyến: <b>α</b> = QL<sub>ch</sub> / (D<sub>t</sub> × L<sub>ch</sub>) = 37.000.000 / (10.000 × 4.200) ≈ <b>0,8810</b> (88,10%).<br>• Năng suất theo tấn hàng: <b>P<sub>T</sub>(D<sub>t</sub>)</b> = Q<sub>ch</sub> / (D<sub>t</sub> × t<sub>ch</sub>) = 14.000 / (10.000 × 29) ≈ <b>0,0483 T / (T.ngày)</b>.<br>• Năng suất theo tấn-hải lý: <b>P<sub>TL</sub>(D<sub>t</sub>)</b> = QL<sub>ch</sub> / (D<sub>t</sub> × t<sub>ch</sub>) = 37.000.000 / (10.000 × 29) ≈ <b>127,5862 T.HL / (T.ngày)</b>."], ["Bước 5 — Tổng chi phí & Giá thành đơn vị (UCT, UCTL)", "• Tổng chi phí chuyến đi: <b>C<sub>ch</sub></b> = t<sub>c</sub>×C<sub>c</sub> + t<sub>đ</sub>×C<sub>đ</sub> = 14×3.000 + 15×2.500 = 42.000 + 37.500 = <b>79.500 USD</b>.<br>• Giá thành 1 tấn hàng: <b>UC<sub>T</sub></b> = 79.500 / 14.000 ≈ <b>5,6786 USD/T</b>.<br>• Giá thành 1 tấn-hải lý (tham khảo thêm): <b>UC<sub>TL</sub></b> = 79.500 / 37.000.000 ≈ <b>0,002149 USD/T.HL</b>."]]}, {"id": "E2", "badge": "DẠNG 1 — SLIDE ẢNH 4 (BÀI 1 TUYẾN A–B–C)", "title": "Bài 2 (Ảnh Slide 4): Tàu Dt = 10.000T chạy tuyến A – B – C", "statement": "Tàu có trọng tải thực chở Dt = 10.000T thực hiện chuyến đi A–B–C. Hàng hóa: AB = 4.000T, AC = 3.000T, BC = 3.000T. Khoảng cách: AB = 3.000 HL, BC = 1.400 HL. Mức xếp dỡ: MxdA = 3.500, MxdB = 2.000, MxdC = 3.000 (T/ngày). Tf = 1 ngày/cảng (3 cảng), Vkt = 300 HL/ngày. Cc = 3.200 USD/ngày, Cđ = 2.600 USD/ngày. Tính: (1) εc, εđ; (2) α; (3) PT(Dt), PTL(Dt); (4) UCT, UCTL.", "steps": [["Bước 1 — Khối lượng vận chuyển & luân chuyển", "• <b>Q<sub>ch</sub></b> = 4.000 + 3.000 + 3.000 = <b>10.000 T</b>.<br>• Chặng AB chở: AB(4.000) + AC(3.000) = <b>7.000 T</b>.<br>• Chặng BC chở: AC(3.000) + BC(3.000) = <b>6.000 T</b>.<br>• <b>QL<sub>ch</sub></b> = 7.000×3.000 + 6.000×1.400 = 21.000.000 + 8.400.000 = <b>29.400.000 T.HL</b>.<br>• Xếp dỡ tại cảng: A xếp 7.000T; B dỡ 4.000 + xếp 3.000 = 7.000T; C dỡ 6.000T."], ["Bước 2 — Thời gian chuyến đi", "• L<sub>ch</sub> = 3.000 + 1.400 = <b>4.400 HL</b>.<br>• <b>t<sub>c</sub></b> = 4.400 / 300 = <b>14,6667 ngày</b> (44/3 ngày).<br>• <b>t<sub>xd</sub></b> = 7.000/3.500 + 7.000/2.000 + 6.000/3.000 = 2 + 3,5 + 2 = <b>7,5 ngày</b>.<br>• <b>t<sub>f</sub></b> = 3 cảng × 1 = <b>3 ngày</b> → <b>t<sub>đ</sub></b> = 7,5 + 3 = <b>10,5 ngày</b>.<br>• <b>t<sub>ch</sub></b> = 14,6667 + 10,5 = <b>25,1667 ngày</b> (151/6 ngày)."], ["Bước 3 — Hệ số vận hành, hệ số đỗ, α & Năng suất", "• <b>ε<sub>c</sub></b> = 14,6667 / 25,1667 ≈ <b>0,5828</b> (58,28%) | <b>ε<sub>đ</sub></b> = 10,5 / 25,1667 ≈ <b>0,4172</b> (41,72%).<br>• <b>α</b> = 29.400.000 / (10.000 × 4.400) ≈ <b>0,6682</b> (66,82%).<br>• <b>P<sub>T</sub>(D<sub>t</sub>)</b> = 10.000 / (10.000 × 25,1667) ≈ <b>0,03974 T/(T.ngày)</b>.<br>• <b>P<sub>TL</sub>(D<sub>t</sub>)</b> = 29.400.000 / (10.000 × 25,1667) ≈ <b>116,8212 T.HL/(T.ngày)</b>."], ["Bước 4 — Chi phí & Giá thành đơn vị", "• <b>C<sub>ch</sub></b> = (44/3)×3.200 + 10,5×2.600 = 46.933,33 + 27.300 = <b>74.233,33 USD</b>.<br>• <b>UC<sub>T</sub></b> = 74.233,33 / 10.000 ≈ <b>7,4233 USD/T</b>.<br>• <b>UC<sub>TL</sub></b> = 74.233,33 / 29.400.000 ≈ <b>0,002525 USD/T.HL</b>."]]}, {"id": "E3", "badge": "DẠNG 2 — CHI PHÍ & LỢI NHUẬN (TEXT)", "title": "Bài 3 (Text): Tàu Dt = 20.000T, Q = 30.000T, Lbq = 5.000 HL", "statement": "Tàu Dt = 20.000T chở lô hàng giá cước 30 USD/T, Q = 30.000T, khoảng cách bình quân L = 5.000 HL, Vkt = 16 HL/h, Mxd = 3.000 T/ngày, Tkt = 300 ngày/năm. Chi phí năm: TV 1.800tr, KH 2.200tr, SC 800tr, BH 1.000tr, VL 200tr. Quản lý phân bổ chuyến: 100tr. Cảng phí 30.000 USD, Chi phí xếp dỡ 2 USD/T. Nhiên liệu: chạy 15T FO + 1,5T DO; đỗ 2T DO. Giá FO = 400 USD/T, DO = 600 USD/T, Tỷ giá 22.000 VNĐ/USD. Tính giá thành 1T, 1T.HL và Lợi nhuận.", "steps": [["Bước 1 — Đổi tốc độ & tính thời gian chuyến đi", "• Đổi vận tốc: <b>V<sub>kt</sub></b> = 16 HL/giờ × 24 = <b>384 HL/ngày</b> (rất hay quên nhân 24!).<br>• Thời gian chạy: <b>t<sub>c</sub></b> = 5.000 / 384 ≈ <b>13,0208 ngày</b>.<br>• Thời gian xếp dỡ (xếp 30.000T + dỡ 30.000T): <b>t<sub>đ</sub></b> = (2 × 30.000) / 3.000 = <b>20 ngày</b> (đề không cho T<sub>f</sub> nên T<sub>f</sub> = 0).<br>• Thời gian chuyến đi: <b>t<sub>ch</sub></b> = 13,0208 + 20 = <b>33,0208 ngày</b>.<br>• Khối lượng luân chuyển: <b>QL</b> = 30.000 × 5.000 = <b>150.000.000 T.HL</b>."], ["Bước 2 — Tính Chi phí cố định chuyến đi (Ccđ)", "• Tổng chi phí cố định năm = 1.800 + 2.200 + 800 + 1.000 + 200 = <b>6.000.000.000 VNĐ/năm</b>.<br>• Chi phí cố định 1 ngày tàu = 6.000.000.000 / 300 = <b>20.000.000 VNĐ/ngày</b>.<br>• <b>C<sub>cđ</sub> chuyến đi</b> = 20.000.000 × 33,0208 + 100.000.000 (QL) = <b>760.416.667 VNĐ</b>."], ["Bước 3 — Tính Chi phí biến đổi chuyến đi (Cbđ)", "• Chi phí nhiên liệu (USD): 13,0208 × (15×400 + 1,5×600) + 20 × (2×600) = 13,0208 × 6.900 + 24.000 = 89.843,75 + 24.000 = <b>113.843,75 USD</b>.<br>• <i>Lưu ý cách tính Chi phí xếp dỡ 2 USD/T:</i><br>  – <b>Cách chuẩn theo 2 đầu xếp & dỡ (2×Q×2 USD):</b> C<sub>xd</sub> = 2 × 30.000 × 2 = <b>120.000 USD</b> → C<sub>bđ</sub> = (113.843,75 + 30.000 + 120.000) × 22.000 = <b>5.804.562.500 VNĐ</b>.<br>  – <i>(Nếu giảng viên tính trọn gói cả xếp+dỡ = 2 USD/T cho mỗi tấn hàng: C<sub>xd</sub> = 30.000 × 2 = 60.000 USD → C<sub>bđ</sub> = 4.484.562.500 VNĐ).</i>"], ["Bước 4 — Tổng chi phí, Giá thành & Lợi nhuận", "• Doanh thu chuyến đi: <b>DT</b> = 30.000 × 30 × 22.000 = <b>19.800.000.000 VNĐ</b>.<br>• <b>Theo cách tính 2 đầu xếp + dỡ (2×Q×2):</b><br>  – Tổng chi phí <b>C<sub>ch</sub></b> = 760.416.667 + 5.804.562.500 = <b>6.564.979.167 VNĐ</b>.<br>  – <b>UC<sub>T</sub></b> = 6.564.979.167 / 30.000 ≈ <b>218.832,64 VNĐ/T</b> | <b>UC<sub>TL</sub></b> ≈ <b>43,77 VNĐ/T.HL</b>.<br>  – <b>Lợi nhuận</b> = 19.800.000.000 – 6.564.979.167 = <b>13.235.020.833 VNĐ</b>.<br>• <b>Nếu tính C<sub>xd</sub> = Q×2:</b> C<sub>ch</sub> = 5.244.979.167đ | UC<sub>T</sub> = 174.832,64 đ/T | UC<sub>TL</sub> = 34,97 đ/T.HL | LN = 14.555.020.833đ."]]}, {"id": "E4", "badge": "DẠNG 2 — SLIDE ẢNH 1 (CHI PHÍ CHI TIẾT A–B–C–D)", "title": "Bài 4 (Ảnh Slide 1): Tàu Dt = 10.000T A–B–C–D, Tỷ giá 25.000 — Tính UCT, UCTL", "statement": "Tàu Dt = 10.000T đi A–B–C–D. Hàng: AB = 4.000T, AD = 5.000T, BD = 2.000T, CD = 3.000T. L: AB = 2.000, BC = 1.000, CD = 1.200 HL. Mxd: A = 3.000, B = 2.000, C = 1.500, D = 2.500 T/ngày. Tkt = 300 ngày, Tf = 1 ngày/cảng, Vkt = 300 HL/ngày. Chi phí năm: TV 1.000tr, KH 2.000tr, SC 700tr, BH 900tr, VL 200tr; Quản lý chuyến 100tr. Cảng phí 20.000 USD, Phí kênh 2.000 USD, Chi phí xếp/dỡ 2 USD/T. NL: chạy 12T FO + 1T DO; đỗ 1,5T DO. Giá FO = 400, DO = 600 USD/T. Tỷ giá 25.000 VNĐ/USD. Tính UCT, UCTL.", "steps": [["Bước 1 — Sản lượng & Thời gian chuyến đi", "• Tương tự Bài 1: <b>Q<sub>ch</sub> = 14.000 T</b>; Chặng AB = 9.000T, BC = 7.000T, CD = 10.000T → <b>QL<sub>ch</sub> = 37.000.000 T.HL</b>.<br>• Tổng quãng đường L<sub>ch</sub> = 4.200 HL → <b>t<sub>c</sub></b> = 4.200 / 300 = <b>14 ngày</b>.<br>• Chú ý M<sub>xdC</sub> = 1.500 T/ngày: <b>t<sub>xd</sub></b> = 9.000/3.000 + 6.000/2.000 + 3.000/1.500 + 10.000/2.500 = 3 + 3 + 2 + 4 = <b>12 ngày</b>.<br>• <b>t<sub>f</sub></b> = 4 × 1 = 4 ngày → <b>t<sub>đ</sub></b> = 12 + 4 = <b>16 ngày</b> → <b>t<sub>ch</sub></b> = 14 + 16 = <b>30 ngày</b>."], ["Bước 2 — Chi phí cố định chuyến đi", "• Tổng CP cố định năm = 1.000 + 2.000 + 700 + 900 + 200 = <b>4.800.000.000 VNĐ/năm</b>.<br>• CP cố định 1 ngày = 4.800tr / 300 = <b>16.000.000 VNĐ/ngày</b>.<br>• <b>C<sub>cđ</sub> chuyến đi</b> = 16tr × 30 + 100tr (QL) = 480tr + 100tr = <b>580.000.000 VNĐ</b>."], ["Bước 3 — Chi phí biến đổi chuyến đi", "• Nhiên liệu (USD): 14 × (12×400 + 1×600) + 16 × (1,5×600) = 14 × 5.400 + 16 × 900 = 75.600 + 14.400 = <b>90.000 USD</b>.<br>• Chi phí xếp/dỡ (đề ghi rõ 'xếp /dỡ 2 USD/T', tổng lượng xếp + dỡ qua cầu tàu = 9k + 6k + 3k + 10k = 28.000T = 2×Q<sub>ch</sub>):<br>  – <b>C<sub>xd</sub></b> = 28.000 × 2 = <b>56.000 USD</b>.<br>• Tổng CP biến đổi = (90.000 + 20.000 + 2.000 + 56.000) × 25.000 = 168.000 × 25.000 = <b>4.200.000.000 VNĐ</b>."], ["Bước 4 — Tổng chi phí & Giá thành đơn vị (UCT, UCTL)", "• Tổng chi phí chuyến đi: <b>C<sub>ch</sub></b> = 580.000.000 + 4.200.000.000 = <b>4.780.000.000 VNĐ</b>.<br>• <b>UC<sub>T</sub></b> = 4.780.000.000 / 14.000 ≈ <b>341.428,57 VNĐ/T</b>.<br>• <b>UC<sub>TL</sub></b> = 4.780.000.000 / 37.000.000 ≈ <b>129,19 VNĐ/T.HL</b>.<br><i>(Ghi chú: Nếu đề hiểu 2 USD/T là gộp cả 2 đầu = 14.000×2 = 28.000 USD thì C<sub>bđ</sub> = 3,5 tỷ; C<sub>ch</sub> = 4,08 tỷ; UC<sub>T</sub> = 291.428,57 đ/T; UC<sub>TL</sub> = 110,27 đ/T.HL).</i>"]]}, {"id": "E5", "badge": "DẠNG 3 — ĐIỀU KHOẢN FILO (SLIDE ẢNH 2)", "title": "Bài 5 (Ảnh Slide 2): Tàu Dt = 25.000T, Qch = 20.000T, Điều khoản FILO", "statement": "Tàu Dt = 25.000T chở Qch = 20.000T, giá cước 15 USD/T, tổng khoảng cách 7.200 HL, Vkt = 15 HL/h, Mxd = 4.000 T/ngày, thời gian chờ cầu tại cảng = 5 ngày/cảng (2 cảng), Tkt = 360 ngày/năm. Chi phí năm: TV 1.500tr, KH 3.000tr, SC 800tr, BH 950tr, VL 300tr. Cảng phí 50.000 USD, Phí kênh 2.000 USD, Đơn giá XD theo điều khoản FILO: 2 USD/T. NL: chạy 12T FO + 0,1T DO; đỗ 0,2T DO. Giá FO = 400, DO = 600 USD/T, Tỷ giá 26.000 VNĐ/USD. Tính 6 chỉ tiêu.", "steps": [["1. Tổng doanh thu chuyến đi", "• <b>DT</b> = Q<sub>ch</sub> × f × tỷ giá = 20.000 × 15 × 26.000 = <b>7.800.000.000 VNĐ</b> (300.000 USD)."], ["2. Thời gian chuyến đi (tch)", "• Đổi tốc độ: <b>V<sub>kt</sub></b> = 15 × 24 = <b>360 HL/ngày</b>.<br>• Thời gian chạy: <b>t<sub>c</sub></b> = 7.200 / 360 = <b>20 ngày</b>.<br>• Thời gian xếp dỡ (xếp 20k + dỡ 20k): <b>t<sub>xd</sub></b> = (2 × 20.000) / 4.000 = <b>10 ngày</b>.<br>• Thời gian chờ cầu (2 cảng đi & đến): <b>t<sub>f</sub></b> = 2 × 5 = <b>10 ngày</b>.<br>• Thời gian đỗ: <b>t<sub>đ</sub></b> = 10 + 10 = <b>20 ngày</b> → <b>t<sub>ch</sub></b> = 20 + 20 = <b>40 ngày</b>."], ["3. Chi phí cố định 1 ngày tàu (và cả chuyến)", "• Tổng CP cố định năm = 1.500 + 3.000 + 800 + 950 + 300 = <b>6.550.000.000 VNĐ/năm</b>.<br>• <b>Chi phí cố định 1 ngày tàu</b> = 6.550.000.000 / 360 ≈ <b>18.194.444,44 VNĐ/ngày</b>.<br>• Chi phí cố định cả chuyến = 18.194.444,44 × 40 ≈ <b>727.777.777,78 VNĐ</b> (bài này không có chi phí quản lý)."], ["4. Tổng chi phí biến đổi (Chú ý bẫy FILO!)", "• <b>Ý nghĩa FILO (Free In, Liner Out):</b> Chủ tàu MIỄN chi phí xếp hàng (Free In), CHỈ PHẢI TRẢ chi phí dỡ hàng (Liner Out)!<br>  → <b>C<sub>xd</sub></b> = 20.000 × 2 = <b>40.000 USD</b> (chỉ tính 1 đầu dỡ!).<br>• Chi phí nhiên liệu (USD): 20 × (12×400 + 0,1×600) + 20 × (0,2×600) = 20 × 4.860 + 20 × 120 = 97.200 + 2.400 = <b>99.600 USD</b>.<br>• <b>Tổng chi phí biến đổi</b> = (99.600 + 50.000 + 2.000 + 40.000) × 26.000 = 191.600 × 26.000 = <b>4.981.600.000 VNĐ</b>."], ["5 & 6. Tổng chi phí & Lợi nhuận chuyến đi", "• <b>Tổng chi phí</b> = 727.777.777,78 + 4.981.600.000 = <b>5.709.377.777,78 VNĐ</b>.<br>• <b>Lợi nhuận</b> = 7.800.000.000 – 5.709.377.777,78 = <b>2.090.622.222,22 VNĐ</b>."]]}, {"id": "E6", "badge": "DẠNG 4 — CHO HỆ SỐ α & ĐIỀU KIỆN FI (SLIDE ẢNH 3)", "title": "Bài 6 (Ảnh Slide 3): Tàu Dt = 20.000T chạy vòng tròn A–B–C–D–A (Điều kiện FI)", "statement": "Tàu Dt = 20.000T chở hàng giá cước 30 USD/T theo điều kiện FI trên tuyến A–B–C–D–A. Biết αAB = 0,8; αBC = 1; αCD = 0,7; αDA = 0; tại B dỡ 1.000T, tại C xếp 1.000T. L: AB = 2.100, BC = 1.200, CD = 1.500, DA = 600 HL. Vkt = 16 HL/h, Tf = 5 ngày, Mx = 3.000 T/ngày, Md = 4.000 T/ngày. Chi phí năm: TV 1.800tr, KH 2.200tr, SC 800tr, BH 1.000tr, VL 200tr; QL chuyến 100tr; Cảng phí 30.000 USD; Xếp/dỡ 2 USD/T. NL: chạy 15T FO + 1,5T DO; đỗ 2T DO; FO = 400, DO = 600 USD/T; TG = 22.000. Thời gian công lịch = 360 ngày, sửa chữa & ngừng KT = 55 ngày. Tính Qch, QLch, Cch, UC(T), UC(TL), PT(Dt), Lợi nhuận.", "steps": [["Bước 1 — Suy ngược khối lượng hàng từng chặng & từng cảng từ hệ số α (CỰC QUAN TRỌNG!)", "• Công thức: <b>Q<sub>i</sub> = α<sub>i</sub> × D<sub>t</sub></b>:<br>  – Chặng AB: Q<sub>AB</sub> = 0,8 × 20.000 = <b>16.000 T</b><br>  – Chặng BC: Q<sub>BC</sub> = 1,0 × 20.000 = <b>20.000 T</b><br>  – Chặng CD: Q<sub>CD</sub> = 0,7 × 20.000 = <b>14.000 T</b><br>  – Chặng DA: Q<sub>DA</sub> = 0 × 20.000 = <b>0 T</b> (chạy không hàng về A)<br>• Suy lượng XẾP / DỠ tại từng cảng theo nguyên lý cân bằng trên tàu:<br>  – <b>Cảng A:</b> Xếp <b>16.000 T</b> (để chạy AB có 16.000T).<br>  – <b>Cảng B:</b> Đến có 16.000T, dỡ 1.000T còn 15.000T → muốn chạy BC có 20.000T phải <b>Xếp thêm 5.000 T</b>.<br>  – <b>Cảng C:</b> Đến có 20.000T, xếp thêm 1.000T thành 21.000T → muốn chạy CD còn 14.000T phải <b>Dỡ 7.000 T</b>.<br>  – <b>Cảng D:</b> Đến có 14.000T, chạy DA = 0T → <b>Dỡ hết 14.000 T</b>.<br>• Kiểm tra chéo: <b>Tổng Xếp = 16.000 + 5.000 + 1.000 = 22.000 T</b> = <b>Tổng Dỡ = 1.000 + 7.000 + 14.000 = 22.000 T</b> ✓!<br>• Vậy <b>Q<sub>ch</sub> = 22.000 T</b>.<br>• <b>QL<sub>ch</sub></b> = 16.000×2.100 + 20.000×1.200 + 14.000×1.500 + 0×600 = 33,6tr + 24tr + 21tr = <b>78.600.000 T.HL</b>."], ["Bước 2 — Thời gian chuyến đi & Thời gian khai thác năm (Tkt)", "• <b>T<sub>kt</sub></b> = Thời gian công lịch – Thời gian ngừng khai thác = 360 – 55 = <b>305 ngày/năm</b>.<br>• L<sub>ch</sub> = 2.100 + 1.200 + 1.500 + 600 = <b>5.400 HL</b>; V<sub>kt</sub> = 16 × 24 = <b>384 HL/ngày</b>.<br>• <b>t<sub>c</sub></b> = 5.400 / 384 = <b>14,0625 ngày</b>.<br>• Thời gian xếp: t<sub>x</sub> = 22.000 / 3.000 = <b>7,3333 ngày</b>; Thời gian dỡ: t<sub>dỡ</sub> = 22.000 / 4.000 = <b>5,5 ngày</b>.<br>• Đề ghi T<sub>f</sub> = 5 ngày (tổng thời gian phụ chuyến) → <b>t<sub>đ</sub></b> = 7,3333 + 5,5 + 5 = <b>17,8333 ngày</b>.<br>• <b>t<sub>ch</sub></b> = 14,0625 + 17,8333 = <b>31,8958 ngày</b>."], ["Bước 3 — Chi phí cố định & Chi phí biến đổi (Chú ý điều kiện FI!)", "• CP cố định năm = 6.000tr → <b>C<sub>cđ</sub></b> = (6.000tr / 305) × 31,8958 + 100tr = 627.459.016,39 + 100tr = <b>727.459.016,39 VNĐ</b>.<br>• Nhiên liệu (USD): 14,0625×(15×400+1,5×600) + 17,8333×(2×600) = 97.031,25 + 21.400 = <b>118.431,25 USD</b>.<br>• <b>Điều kiện FI (Free In):</b> Chủ tàu MIỄN xếp, CHỈ TRẢ chi phí DỠ → <b>C<sub>xd</sub></b> = 22.000 × 2 = <b>44.000 USD</b>.<br>• <b>C<sub>bđ</sub></b> = (118.431,25 + 30.000 + 44.000) × 22.000 = 192.431,25 × 22.000 = <b>4.233.487.500 VNĐ</b>.<br>• <b>Tổng chi phí C<sub>ch</sub></b> = 727.459.016,39 + 4.233.487.500 = <b>4.960.946.516,39 VNĐ</b>."], ["Bước 4 — Giá thành, Năng suất & Lợi nhuận", "• <b>UC(T)</b> = 4.960.946.516,39 / 22.000 ≈ <b>225.497,57 VNĐ/T</b>.<br>• <b>UC(TL)</b> = 4.960.946.516,39 / 78.600.000 ≈ <b>63,12 VNĐ/T.HL</b>.<br>• <b>P<sub>T</sub>(D<sub>t</sub>)</b> = 22.000 / (20.000 × 31,8958) ≈ <b>0,03449 T/(T.ngày)</b>.<br>• <b>Doanh thu</b> = 22.000 × 30 × 22.000 = <b>14.520.000.000 VNĐ</b>.<br>• <b>Lợi nhuận</b> = 14.520.000.000 – 4.960.946.516,39 = <b>9.559.053.483,61 VNĐ</b>."]]}, {"id": "E7", "badge": "DẠNG 5 — NHU CẦU TRỌNG TẢI ĐỘI TÀU (SLIDE ẢNH 5)", "title": "Bài 7 (Ảnh Slide 5): Tàu cỡ 10.500T tuyến A–B–C–A — Tính Lbq & Nhu cầu trọng tải đội tàu", "statement": "Tàu cỡ Dt = 10.500T chạy vòng A–B–C–A. Biết αAB = αCA = 1; αBC = 0,5; tại B dỡ 6.000T, tại C dỡ 4.000T, tại A dỡ hết hàng kết thúc chuyến. L: AB = 4.000, BC = 1.000, CA = 4.500 HL. Vkt = 400 HL/ngày, Tphụ = 1 ngày/cảng, Mxd bình quân = 3.000 T/ngày, Tkt = 300 ngày/năm. Khối lượng hàng kế hoạch năm Q_kh = 500.000 T. Tính quãng đường vận chuyển bình quân (Lbq) và nhu cầu trọng tải đội tàu.", "steps": [["Bước 1 — Suy lượng hàng trên từng đoạn & xếp dỡ tại các cảng", "• Lượng hàng trên từng chặng:<br>  – Q<sub>AB</sub> = 1 × 10.500 = <b>10.500 T</b><br>  – Q<sub>BC</sub> = 0,5 × 10.500 = <b>5.250 T</b><br>  – Q<sub>CA</sub> = 1 × 10.500 = <b>10.500 T</b><br>• Cân bằng xếp/dỡ tại từng cảng:<br>  – <b>A (xuất phát):</b> Xếp <b>10.500 T</b>.<br>  – <b>B:</b> Đến 10.500T, dỡ 6.000T còn 4.500T → muốn chạy BC có 5.250T phải <b>Xếp 750 T</b>.<br>  – <b>C:</b> Đến 5.250T, dỡ 4.000T còn 1.250T → muốn chạy CA có 10.500T phải <b>Xếp 9.250 T</b>.<br>  – <b>A (về đích):</b> Dỡ hết <b>10.500 T</b>.<br>• Kiểm tra chéo: <b>Tổng Xếp = 10.500 + 750 + 9.250 = 20.500 T</b> = <b>Tổng Dỡ = 6.000 + 4.000 + 10.500 = 20.500 T</b> ✓ → <b>Q<sub>ch</sub> = 20.500 T</b>!"], ["Bước 2 — Tính khối lượng luân chuyển (QLch) & Quãng đường bình quân (Lbq)", "• <b>QL<sub>ch</sub></b> = 10.500×4.000 + 5.250×1.000 + 10.500×4.500 = 42.000.000 + 5.250.000 + 47.250.000 = <b>94.500.000 T.HL</b>.<br>• <b>Quãng đường vận chuyển bình quân 1 tấn hàng:</b><br>  <b>L<sub>bq</sub></b> = QL<sub>ch</sub> / Q<sub>ch</sub> = 94.500.000 / 20.500 ≈ <b>4.609,76 HL</b>."], ["Bước 3 — Tính thời gian chuyến đi (tch) & Năng suất PT(Dt)", "• Tổng chiều dài tuyến: L<sub>ch</sub> = 4.000 + 1.000 + 4.500 = <b>9.500 HL</b>.<br>• Thời gian chạy: <b>t<sub>c</sub></b> = 9.500 / 400 = <b>23,75 ngày</b>.<br>• Thời gian xếp dỡ: <b>t<sub>xd</sub></b> = (2 × 20.500) / 3.000 = 41.000 / 3.000 ≈ <b>13,6667 ngày</b>.<br>• <i>Lưu ý số cảng tính T<sub>f</sub> với chuyến khép kín A–B–C–A:</i><br>  – <b>Cách phổ biến VMU (3 cảng A, B, C → T<sub>f</sub> = 3 ngày):</b> t<sub>đ</sub> = 13,6667 + 3 = <b>16,6667 ngày</b> → <b>t<sub>ch</sub></b> = 23,75 + 16,6667 = <b>40,4167 ngày</b>.<br>  – <b>Năng suất:</b> P<sub>T</sub>(D<sub>t</sub>) = 20.500 / (10.500 × 40,4167) ≈ <b>0,04831 T/(T.ngày)</b>.<br>  – <i>(Nếu tính 4 lần ghé cảng A đầu + B + C + A cuối → T<sub>f</sub> = 4 ngày → t<sub>ch</sub> = 41,4167 ngày → P<sub>T</sub>(D<sub>t</sub>) ≈ 0,04714 T/(T.ngày)).</i>"], ["Bước 4 — Xác định Nhu cầu trọng tải đội tàu (D_nc)", "• Công thức vàng: <b>D<sub>nhu cầu</sub> = Q<sub>kế hoạch</sub> / (P<sub>T</sub>(D<sub>t</sub>) × T<sub>kt</sub>)</b><br>  (Hoặc bằng Q<sub>kh</sub> × L<sub>bq</sub> / (P<sub>TL</sub>(D<sub>t</sub>) × T<sub>kt</sub>) — kết quả y hệt!).<br>• Với T<sub>f</sub> = 3 ngày: <b>D<sub>nc</sub></b> = 500.000 / (0,048306 × 300) ≈ <b>34.502,03 T</b> (tức cần khoảng <b>4 tàu</b> cỡ 10.500T).<br>• <i>Nếu T<sub>f</sub> = 4 ngày: D<sub>nc</sub> = 500.000 / (0,047140 × 300) ≈ 35.355,69 T (vẫn cần 4 tàu cỡ 10.500T).</i>"]]}], "formulas": [{"title": "1. Sản lượng & Khối lượng luân chuyển", "color": "#0284c7", "items": [["Tổng khối lượng vận chuyển", "Q_ch = Σ Q_xếp = Σ Q_dỡ (Tấn)"], ["Hàng trên chặng từ α", "Q_chặng = α_chặng × D_t (Tấn)"], ["Khối lượng luân chuyển", "QL_ch = Σ (Q_chặng × L_chặng) (T.HL)"], ["Quãng đường bình quân", "L_bq = QL_ch / Q_ch (HL)"]]}, {"title": "2. Thời gian chuyến đi & Hệ số thời gian", "color": "#0ea5e9", "items": [["Đổi tốc độ (QUAN TRỌNG!)", "V_kt (HL/ngày) = V_kt (HL/giờ) × 24"], ["Thời gian tàu chạy", "t_c = L_ch / V_kt (ngày)"], ["Thời gian xếp dỡ", "t_xd = Σ (Q_xd_tại_cảng_i / M_xd_i) hoặc (Q_x/M_x + Q_d/M_d)"], ["Thời gian tàu đỗ", "t_đ = t_xd + t_f (với t_f = số cảng × T_f/cảng)"], ["Thời gian chuyến đi", "t_ch = t_c + t_đ (ngày)"], ["Hệ số vận hành & đỗ", "ε_c = t_c / t_ch  |  ε_đ = t_đ / t_ch  (ε_c + ε_đ = 1)"]]}, {"title": "3. Hệ số α, Năng suất & Nhu cầu đội tàu", "color": "#6366f1", "items": [["Hệ số lợi dụng trọng tải chuyến", "α = QL_ch / (D_t × L_ch)"], ["Năng suất theo tấn hàng", "P_T(D_t) = Q_ch / (D_t × t_ch)  [T / (T.ngày)]"], ["Năng suất theo tấn-hải lý", "P_TL(D_t) = QL_ch / (D_t × t_ch)  [T.HL / (T.ngày)]"], ["Nhu cầu trọng tải đội tàu", "D_nc = Q_kh / [P_T(D_t) × T_kt] = QL_kh / [P_TL(D_t) × T_kt]"], ["Thời gian khai thác năm", "T_kt = T_công lịch – T_sửa chữa & ngừng khai thác"]]}, {"title": "4. Chi phí, Doanh thu, Giá thành & Lợi nhuận", "color": "#e11d48", "items": [["Chi phí cố định 1 ngày", "C_cđ/ngày = (TV + KH + SC + BH + VL) / T_kt"], ["Chi phí cố định chuyến", "C_cđ = C_cđ/ngày × t_ch + CP quản lý phân bổ chuyến"], ["Chi phí nhiên liệu (USD)", "C_nl = t_c × (m_FO×P_FO + m_DO_c×P_DO) + t_đ × (m_DO_đ×P_DO)"], ["Chi phí biến đổi chuyến", "C_bđ = (C_nl + Cảng phí + Phí kênh + C_xd) × Tỷ giá"], ["Tổng chi phí (dạng cho Cc, Cđ)", "C_ch = t_c × C_c + t_đ × C_đ"], ["Giá thành đơn vị", "UC(T) = C_ch / Q_ch  |  UC(TL) = C_ch / QL_ch"], ["Doanh thu & Lợi nhuận", "DT = Q_ch × f × Tỷ giá  |  LN = DT – C_ch"]]}, {"title": "5. Bẫy Điều kiện Làm hàng (BẮT BUỘC THUỘC!)", "color": "#d97706", "items": [["Liner Terms (Tàu chợ)", "Chủ tàu trả CẢ XẾP VÀ DỠ → C_xd = 2 × Q_ch × đơn giá"], ["FI / FILO (Free In / Liner Out)", "Chủ tàu MIỄN xếp, CHỈ TRẢ DỠ → C_xd = 1 × Q_ch × đơn giá"], ["FO / LIFO (Liner In / Free Out)", "Chủ tàu CHỈ TRẢ XẾP, miễn dỡ → C_xd = 1 × Q_ch × đơn giá"], ["FIO / FIOS / FIOST", "Chủ tàu MIỄN CẢ XẾP VÀ DỠ → C_xd = 0 USD!"]]}]};
+
+// Safe storage wrapper (never crashes on Zalo/content:// or restricted file:// WebViews)
+const STORE_KEY = "ktvc_vmu_progress_v1";
+const MEM_STORE = {};
+function storageGet(k) {
+  try { return window.localStorage.getItem(k); } catch (e) { return MEM_STORE[k] || null; }
+}
+function storageSet(k, v) {
+  MEM_STORE[k] = v;
+  try { window.localStorage.setItem(k, v); } catch (e) {}
+}
+let progress = { right: [], wrong: [], theme: "light" };
+try {
+  const raw = storageGet(STORE_KEY);
+  if (raw) progress = Object.assign(progress, JSON.parse(raw));
+} catch (e) {}
+let theoryMode = "practice"; // "practice" | "exam"
+let activeTopic = "Tất cả";
+let theoryList = [];
+let theoryIdx = 0;
+let practiceAnswers = {}; // qid -> chosen original opt idx
+let examAnswers = {};     // pos -> chosen original opt idx
+let examSubmitted = false;
+let examTimer = null;
+let examSecLeft = 1500;
+
+let calcIdx = 0;
+let calcAnswers = {};
+
+function saveProgress() {
+  try { storageSet(STORE_KEY, JSON.stringify(progress)); } catch (e) {}
+  updateStats();
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", progress.theme || "light");
+  document.getElementById("themeBtn").textContent = progress.theme === "dark" ? "☀️ Sáng" : "🌙 Tối";
+}
+function toggleTheme() {
+  progress.theme = progress.theme === "dark" ? "light" : "dark";
+  saveProgress(); applyTheme();
+}
+
+function switchTab(name) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.getElementById("tab-" + name).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateStats() {
+  document.getElementById("st-total").textContent = DATA.theory.length;
+  document.getElementById("st-right").textContent = progress.right.length;
+  document.getElementById("st-wrong").textContent = progress.wrong.length;
+}
+
+function shuffleArr(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function prepareQuestionItem(q, doShuffleOpts) {
+  const indexed = q.options.map((text, idx) => ({ text, origIdx: idx }));
+  return {
+    ...q,
+    displayOpts: doShuffleOpts ? shuffleArr(indexed) : indexed
+  };
+}
+
+function renderTopicChips() {
+  const topics = ["Tất cả", "Câu làm sai", ...new Set(DATA.theory.map(q => q.topic))];
+  const wrap = document.getElementById("topicChips");
+  wrap.innerHTML = topics.map(t => {
+    let count = t === "Tất cả" ? DATA.theory.length
+      : t === "Câu làm sai" ? progress.wrong.length
+      : DATA.theory.filter(q => q.topic === t).length;
+    return `<button class="chip ${activeTopic === t ? 'active' : ''}" onclick="selectTopic('${t.replace(/'/g,"\\'")}')">${t} (${count})</button>`;
+  }).join("");
+}
+
+function selectTopic(t) {
+  activeTopic = t;
+  renderTopicChips();
+  rebuildTheoryList();
+}
+
+function setTheoryMode(mode) {
+  if (examTimer) { clearInterval(examTimer); examTimer = null; }
+  theoryMode = mode;
+  examSubmitted = false;
+  document.getElementById("btnPractice").className = mode === "practice" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+  document.getElementById("btnExam").className = mode === "exam" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+  document.getElementById("practiceControls").classList.toggle("hidden", mode === "exam");
+  document.getElementById("examBanner").classList.toggle("hidden", mode !== "exam");
+  document.getElementById("examResultCard").classList.add("hidden");
+  if (mode === "practice") rebuildTheoryList();
+}
+
+function startExam30() {
+  setTheoryMode("exam");
+  examAnswers = {};
+  examSubmitted = false;
+  examSecLeft = 25 * 60;
+  const picked = shuffleArr(DATA.theory).slice(0, 30);
+  theoryList = picked.map(q => prepareQuestionItem(q, true));
+  theoryIdx = 0;
+  document.getElementById("btnSubmitExam").classList.remove("hidden");
+  updateExamBanner();
+  renderTheoryQuestion();
+  renderTheoryGrid();
+  examTimer = setInterval(() => {
+    examSecLeft--;
+    updateExamBanner();
+    if (examSecLeft <= 0) submitExam();
+  }, 1000);
+}
+
+function updateExamBanner() {
+  const m = String(Math.floor(Math.max(0, examSecLeft) / 60)).padStart(2, "0");
+  const s = String(Math.max(0, examSecLeft) % 60).padStart(2, "0");
+  document.getElementById("examTimerText").textContent = `⏱️ ${m}:${s}`;
+  document.getElementById("examAnsweredText").textContent = `Đã chọn: ${Object.keys(examAnswers).length}/${theoryList.length}`;
+}
+
+function submitExam() {
+  if (examTimer) { clearInterval(examTimer); examTimer = null; }
+  examSubmitted = true;
+  document.getElementById("btnSubmitExam").classList.add("hidden");
+  let right = 0;
+  theoryList.forEach((q, idx) => {
+    const ch = examAnswers[idx];
+    if (ch === q.ans) {
+      right++;
+      markProgress(q.id, true);
+    } else {
+      markProgress(q.id, false);
+    }
+  });
+  const score10 = ((right / theoryList.length) * 10).toFixed(2);
+  const rc = document.getElementById("examResultCard");
+  rc.classList.remove("hidden");
+  rc.innerHTML = `
+    <div style="text-align:center;">
+      <div style="font-size:13px;font-weight:700;color:var(--muted);">KẾT QUẢ THI THỬ 30 CÂU</div>
+      <div style="font-size:34px;font-weight:900;color:${right>=24?'var(--good)':'var(--warn)'};margin:4px 0;">${right}/${theoryList.length} (${score10} điểm)</div>
+      <div style="font-size:14px;color:var(--muted);margin-bottom:10px;">Các câu sai đã tự động lưu vào mục <b>Câu làm sai</b> để mày ôn lại. Bấm số câu bên dưới để xem giải thích chi tiết!</div>
+      <button class="btn btn-primary btn-sm" onclick="startExam30()">🔄 Làm đề mới</button>
+      <button class="btn btn-outline btn-sm" onclick="setTheoryMode('practice')">📖 Về luyện tập</button>
+    </div>`;
+  renderTheoryQuestion();
+  renderTheoryGrid();
+}
+
+function markProgress(qid, isRight) {
+  progress.right = progress.right.filter(x => x !== qid);
+  progress.wrong = progress.wrong.filter(x => x !== qid);
+  if (isRight) progress.right.push(qid); else progress.wrong.push(qid);
+  saveProgress();
+  renderTopicChips();
+}
+
+function rebuildTheoryList() {
+  if (theoryMode === "exam") return;
+  const kw = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+  const doShuffle = document.getElementById("chkShuffle").checked;
+  let filtered = DATA.theory.filter(q => {
+    if (activeTopic === "Câu làm sai" && !progress.wrong.includes(q.id)) return false;
+    if (activeTopic !== "Tất cả" && activeTopic !== "Câu làm sai" && q.topic !== activeTopic) return false;
+    if (kw) {
+      const blob = (q.q + " " + q.options.join(" ") + " " + q.exp).toLowerCase();
+      if (!blob.includes(kw)) return false;
+    }
+    return true;
+  });
+  if (doShuffle) filtered = shuffleArr(filtered);
+  theoryList = filtered.map(q => prepareQuestionItem(q, doShuffle));
+  theoryIdx = 0;
+  renderTheoryQuestion();
+  renderTheoryGrid();
+}
+
+function renderTheoryQuestion() {
+  const card = document.getElementById("theoryCard");
+  if (!theoryList.length) {
+    card.innerHTML = `<div style="text-align:center;padding:24px 8px;color:var(--muted);">
+      <div style="font-size:32px;margin-bottom:6px;">🎉</div>
+      <b>Không có câu hỏi nào trong mục này!</b><br>Thử đổi chuyên đề hoặc xóa từ khóa tìm kiếm nhé.
+    </div>`;
+    document.getElementById("theoryProg").style.width = "0%";
+    return;
+  }
+  const q = theoryList[theoryIdx];
+  const pct = ((theoryIdx + 1) / theoryList.length) * 100;
+  document.getElementById("theoryProg").style.width = pct + "%";
+
+  const chosen = theoryMode === "exam" ? examAnswers[theoryIdx] : practiceAnswers[q.id];
+  const reveal = theoryMode === "practice" ? (chosen !== undefined) : examSubmitted;
+  const letters = ["A", "B", "C", "D", "E"];
+
+  const optsHtml = q.displayOpts.map((o, i) => {
+    let cls = "opt-btn";
+    if (reveal) {
+      if (o.origIdx === q.ans) cls += " correct";
+      else if (chosen === o.origIdx) cls += " wrong";
+    } else if (chosen === o.origIdx) {
+      cls += " selected";
+    }
+    return `<button class="${cls}" onclick="pickTheory(${o.origIdx})">
+      <span class="opt-letter">${letters[i]}</span>
+      <span>${o.text}</span>
+    </button>`;
+  }).join("");
+
+  let expHtml = "";
+  if (reveal) {
+    const ok = chosen === q.ans;
+    expHtml = `<div class="exp-box">
+      <div style="font-weight:800;margin-bottom:4px;color:${ok?'var(--good)':'var(--bad)'}">
+        ${chosen === undefined ? '⚠️ Chưa chọn đáp án' : (ok ? '✅ Chính xác!' : '❌ Chưa đúng rồi — xem giải thích:')}
+      </div>
+      <div>${q.exp}</div>
+    </div>`;
+  }
+
+  card.innerHTML = `
+    <div class="q-meta">
+      <span>Câu ${theoryIdx + 1} / ${theoryList.length}</span>
+      <span class="badge">${q.topic}</span>
+    </div>
+    <div class="q-text">${q.q}</div>
+    <div class="opt-list">${optsHtml}</div>
+    ${expHtml}
+    <div class="nav-row">
+      <button class="btn btn-outline" ${theoryIdx===0?'disabled style="opacity:.45"':''} onclick="moveTheory(-1)">← Câu trước</button>
+      <button class="btn btn-primary" ${theoryIdx>=theoryList.length-1?'disabled style="opacity:.45"':''} onclick="moveTheory(1)">Câu tiếp →</button>
+    </div>`;
+}
+
+function pickTheory(origIdx) {
+  const q = theoryList[theoryIdx];
+  if (theoryMode === "exam") {
+    if (examSubmitted) return;
+    examAnswers[theoryIdx] = origIdx;
+    updateExamBanner();
+  } else {
+    practiceAnswers[q.id] = origIdx;
+    markProgress(q.id, origIdx === q.ans);
+  }
+  renderTheoryQuestion();
+  renderTheoryGrid();
+}
+
+function moveTheory(delta) {
+  const n = theoryIdx + delta;
+  if (n >= 0 && n < theoryList.length) {
+    theoryIdx = n;
+    renderTheoryQuestion();
+    renderTheoryGrid();
+  }
+}
+
+function toggleGrid() {
+  document.getElementById("theoryGrid").classList.toggle("hidden");
+}
+
+function renderTheoryGrid() {
+  const g = document.getElementById("theoryGrid");
+  g.innerHTML = theoryList.map((q, i) => {
+    let cls = "q-dot" + (i === theoryIdx ? " cur" : "");
+    if (theoryMode === "exam") {
+      if (examSubmitted) cls += (examAnswers[i] === q.ans ? " ok" : " ng");
+      else if (examAnswers[i] !== undefined) cls += " ans";
+    } else {
+      if (practiceAnswers[q.id] !== undefined) cls += (practiceAnswers[q.id] === q.ans ? " ok" : " ng");
+      else if (progress.right.includes(q.id)) cls += " ok";
+      else if (progress.wrong.includes(q.id)) cls += " ng";
+    }
+    return `<button class="${cls}" onclick="jumpTheory(${i})">${i+1}</button>`;
+  }).join("");
+}
+
+function jumpTheory(i) {
+  theoryIdx = i;
+  renderTheoryQuestion();
+  renderTheoryGrid();
+  window.scrollTo({ top: 120, behavior: "smooth" });
+}
+
+function resetProgress() {
+  if (!confirm("Xóa toàn bộ lịch sử đúng/sai để làm lại từ đầu?")) return;
+  progress.right = []; progress.wrong = [];
+  practiceAnswers = {};
+  saveProgress();
+  renderTopicChips();
+  rebuildTheoryList();
+}
+
+/* --- TAB 2: CALCULATION MCQS --- */
+function toggleCalcStem() {
+  document.getElementById("calcStemWrap").classList.toggle("hidden");
+}
+
+function renderCalc() {
+  const q = DATA.calcMcqs[calcIdx];
+  const chosen = calcAnswers[q.id];
+  const letters = ["A", "B", "C", "D"];
+  const optsHtml = q.options.map((text, i) => {
+    let cls = "opt-btn";
+    if (chosen !== undefined) {
+      if (i === q.ans) cls += " correct";
+      else if (chosen === i) cls += " wrong";
+    }
+    return `<button class="${cls}" onclick="pickCalc(${i})">
+      <span class="opt-letter">${letters[i]}</span>
+      <span>${text}</span>
+    </button>`;
+  }).join("");
+
+  let expHtml = "";
+  if (chosen !== undefined) {
+    expHtml = `<div class="exp-box">
+      <div style="font-weight:800;margin-bottom:4px;color:${chosen===q.ans?'var(--good)':'var(--bad)'}">
+        ${chosen===q.ans ? '✅ Chuẩn xác!' : '❌ Xem cách bấm máy từng bước:'}
+      </div>
+      <div>${q.exp}</div>
+    </div>`;
+  }
+
+  document.getElementById("calcCard").innerHTML = `
+    <div class="q-meta">
+      <span>Bài tập trắc nghiệm ${calcIdx + 1} / ${DATA.calcMcqs.length}</span>
+      <span class="badge">Dt = 13.000T</span>
+    </div>
+    <div class="q-text">${q.q}</div>
+    <div class="opt-list">${optsHtml}</div>
+    ${expHtml}
+    <div class="nav-row">
+      <button class="btn btn-outline" ${calcIdx===0?'disabled style="opacity:.45"':''} onclick="moveCalc(-1)">← Câu trước</button>
+      <button class="btn btn-primary" ${calcIdx>=DATA.calcMcqs.length-1?'disabled style="opacity:.45"':''} onclick="moveCalc(1)">Câu tiếp →</button>
+    </div>`;
+
+  document.getElementById("calcGrid").innerHTML = DATA.calcMcqs.map((item, i) => {
+    let cls = "q-dot" + (i === calcIdx ? " cur" : "");
+    if (calcAnswers[item.id] !== undefined) cls += (calcAnswers[item.id] === item.ans ? " ok" : " ng");
+    return `<button class="${cls}" onclick="calcIdx=${i};renderCalc()">${i+1}</button>`;
+  }).join("");
+}
+function pickCalc(i) { calcAnswers[DATA.calcMcqs[calcIdx].id] = i; renderCalc(); }
+function moveCalc(d) {
+  const n = calcIdx + d;
+  if (n >= 0 && n < DATA.calcMcqs.length) { calcIdx = n; renderCalc(); }
+}
+
+/* --- TAB 3: ESSAY PROBLEMS --- */
+function renderEssays() {
+  document.getElementById("essayList").innerHTML = DATA.essays.map((e, idx) => `
+    <div class="card essay-card">
+      <div class="essay-head" onclick="toggleEssay('${e.id}')">
+        <span class="essay-badge">${e.badge}</span>
+        <div class="essay-title">${e.title}</div>
+      </div>
+      <div class="essay-stmt"><b>Đề bài:</b> ${e.statement}</div>
+      <div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:13px;color:var(--muted);">${e.steps.length} bước giải chi tiết (đã kiểm chứng máy tính)</span>
+        <button class="btn btn-primary btn-sm" id="ebtn-${e.id}" onclick="toggleEssay('${e.id}')">Xem lời giải ▾</button>
+      </div>
+      <div class="essay-body ${idx===0?'open':''}" id="ebody-${e.id}">
+        ${e.steps.map(([st, sc]) => `
+          <div class="step-item">
+            <div class="step-title">${st}</div>
+            <div class="step-content">${sc}</div>
+          </div>`).join("")}
+      </div>
+    </div>`).join("");
+  document.getElementById("ebtn-" + DATA.essays[0].id).textContent = "Thu gọn ▴";
+}
+function toggleEssay(id) {
+  const b = document.getElementById("ebody-" + id);
+  const btn = document.getElementById("ebtn-" + id);
+  const open = b.classList.toggle("open");
+  btn.textContent = open ? "Thu gọn ▴" : "Xem lời giải ▾";
+}
+function toggleAllEssays(open) {
+  DATA.essays.forEach(e => {
+    document.getElementById("ebody-" + e.id).classList.toggle("open", open);
+    document.getElementById("ebtn-" + e.id).textContent = open ? "Thu gọn ▴" : "Xem lời giải ▾";
+  });
+}
+
+/* --- TAB 4: FORMULAS --- */
+function renderFormulas() {
+  document.getElementById("formulaList").innerHTML = DATA.formulas.map(f => `
+    <div class="card formula-card" style="border-top-color:${f.color}">
+      <div style="font-weight:800;font-size:16px;margin-bottom:8px;color:${f.color}">${f.title}</div>
+      ${f.items.map(([name, eq]) => `
+        <div class="formula-row">
+          <div class="f-name">${name}</div>
+          <div class="f-eq">${eq}</div>
+        </div>`).join("")}
+    </div>`).join("");
+}
+
+// Init — hide JS warning banner immediately when JS executes cleanly
+const warnEl = document.getElementById("jsWarnBanner");
+if (warnEl) warnEl.style.display = "none";
+applyTheme();
+updateStats();
+renderTopicChips();
+rebuildTheoryList();
+document.getElementById("calcStemWrap").innerHTML = DATA.calcStem;
+renderCalc();
+renderEssays();
+renderFormulas();
+</script>
+</body>
+</html>
